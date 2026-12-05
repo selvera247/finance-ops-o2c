@@ -48,6 +48,7 @@ def test_presales_interview_rank_and_discovery(warehouse: Path) -> None:
         question_id="q1",
         answer="Close is fine, low pain",
     )
+    mot.note_domain_skip(eid, "p2p", "Out of scope for this pursuit")
 
     ranked = mot.refresh_rankings(eid)
     assert ranked["recommendations"]
@@ -63,8 +64,17 @@ def test_presales_interview_rank_and_discovery(warehouse: Path) -> None:
 
 def test_postsow_handoff_and_checkpoint(warehouse: Path) -> None:
     src = mot.start_presales(client="Acme", owner="CJ")
-    mot.set_primary_kit(src["engagement_id"], "cash-app-exceptions")
-    mot.draft_discovery_pack(src["engagement_id"])
+    eid = src["engagement_id"]
+    mot.record_answer(
+        eid,
+        process_id="cash-app",
+        question_id="q1",
+        answer="AR owns unmatched cash in NetSuite; about 25 exceptions weekly.",
+    )
+    mot.note_domain_skip(eid, "close", "Deferred close until phase 2")
+    mot.note_domain_skip(eid, "p2p", "Out of scope for this pursuit")
+    mot.set_primary_kit(eid, "cash-app-exceptions")
+    mot.draft_discovery_pack(eid)
 
     post = mot.start_postsow(
         client="Acme",

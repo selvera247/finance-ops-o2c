@@ -49,9 +49,18 @@ def cmd_catalog(args: argparse.Namespace) -> int:
 
 
 def cmd_interview(args: argparse.Namespace) -> int:
-    prompt = mot.get_next_interview_prompt(args.engagement, args.process)
+    process = args.process
+    if not process:
+        action = mot.advance_interview(args.engagement)
+        if action.get("status") != "ask":
+            _print(action)
+            return 0
+        prompt = action["prompt"]
+        process = prompt["process_id"]
+    else:
+        prompt = mot.get_next_interview_prompt(args.engagement, process)
     if prompt.get("question_id") is None:
-        _print({"status": "complete", "process_id": args.process, "prompt": prompt})
+        _print({"status": "complete", "process_id": process, "prompt": prompt})
         return 0
     if args.answer is None and not args.skip:
         _print({"status": "awaiting_answer", "prompt": prompt})
@@ -60,21 +69,43 @@ def cmd_interview(args: argparse.Namespace) -> int:
             file=sys.stderr,
         )
         return 0
-    record = mot.record_answer(
+    result = mot.record_answer_with_loop(
         args.engagement,
-        process_id=args.process,
+        process_id=process,
         question_id=str(prompt["question_id"]),
         answer=args.answer or "",
         mark_skipped=bool(args.skip),
     )
-    nxt = mot.get_next_interview_prompt(args.engagement, args.process)
     _print(
         {
             "recorded": prompt["question_id"],
-            "engagement_id": record["engagement_id"],
-            "next": nxt,
+            "engagement_id": args.engagement,
+            "follow_up": result["follow_up"],
+            "next_action": result["next_action"],
+            "session_brief": result["session_brief"],
         }
     )
+    return 0
+
+
+def cmd_brief(args: argparse.Namespace) -> int:
+    _print(mot.engagement_session_brief(args.engagement))
+    return 0
+
+
+def cmd_advance(args: argparse.Namespace) -> int:
+    _print(mot.advance_interview(args.engagement, process_id=args.process or None))
+    return 0
+
+
+def cmd_skip_domain(args: argparse.Namespace) -> int:
+    record = mot.note_domain_skip(args.engagement, args.domain, args.reason)
+    _print({"engagement_id": record["engagement_id"], "domain_skips": record.get("domain_skips")})
+    return 0
+
+
+def cmd_propose_gate(args: argparse.Namespace) -> int:
+    _print(mot.propose_engagement_gate(args.engagement, args.gate, args.decision, note=args.note or ""))
     return 0
 
 
@@ -162,12 +193,34 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--domain", default="")
     p.set_defaults(func=cmd_catalog)
 
-    p = sub.add_parser("interview", help="Show/record next interview prompt")
+    p = sub.add_parser("interview", help="Show/record next interview prompt (omit --process to auto-advance)")
     p.add_argument("--engagement", required=True)
-    p.add_argument("--process", required=True)
+    p.add_argument("--process", default="")
     p.add_argument("--answer", default=None)
     p.add_argument("--skip", action="store_true")
     p.set_defaults(func=cmd_interview)
+
+    p = sub.add_parser("brief", help="Agent-led session brief")
+    p.add_argument("--engagement", required=True)
+    p.set_defaults(func=cmd_brief)
+
+    p = sub.add_parser("advance", help="Auto-select next interview question")
+    p.add_argument("--engagement", required=True)
+    p.add_argument("--process", default="")
+    p.set_defaults(func=cmd_advance)
+
+    p = sub.add_parser("skip-domain", help="Skip o2c|close|p2p with reason")
+    p.add_argument("--engagement", required=True)
+    p.add_argument("--domain", required=True)
+    p.add_argument("--reason", required=True)
+    p.set_defaults(func=cmd_skip_domain)
+
+    p = sub.add_parser("propose-gate", help="Propose gate without applying")
+    p.add_argument("--engagement", required=True)
+    p.add_argument("--gate", required=True, choices=["go_revise", "handoff_accepted", "checkpoint0_frozen"])
+    p.add_argument("--decision", required=True)
+    p.add_argument("--note", default="")
+    p.set_defaults(func=cmd_propose_gate)
 
     p = sub.add_parser("rank", help="Rank kit recommendations")
     p.add_argument("--engagement", required=True)

@@ -12,6 +12,14 @@ from finance_ops.practice.engagements import (
     load_engagement,
     save_engagement,
 )
+from finance_ops.practice.agent_loop import (
+    advance_interview as _advance_interview,
+    domain_satisfaction,
+    note_domain_skip as _note_domain_skip,
+    propose_gate as _propose_gate,
+    session_brief as _session_brief,
+    suggest_follow_up,
+)
 from finance_ops.practice.interview import (
     InterviewCatalogError,
     get_process,
@@ -20,7 +28,7 @@ from finance_ops.practice.interview import (
     next_prompt,
     rank_recommendations,
 )
-from finance_ops.practice.kits import KitRegistryError, get_kit
+from finance_ops.practice.kits import get_kit
 
 
 def _now_iso() -> str:
@@ -106,10 +114,21 @@ def get_next_interview_prompt(engagement_id: str, process_id: str) -> dict[str, 
 
 def refresh_rankings(engagement_id: str) -> dict[str, Any]:
     record = _require(engagement_id)
+    policy = domain_satisfaction(record)
+    if not policy["may_rank"]:
+        raise ValueError(
+            "domain coverage incomplete: interview or note_domain_skip for "
+            + ", ".join(policy["unsatisfied_domains"])
+        )
     ranked = rank_recommendations(record)
     record["kit_recommendations"] = ranked
     save_engagement(record)
-    return {"engagement_id": engagement_id, "recommendations": ranked, "coverage": interview_coverage(record)}
+    return {
+        "engagement_id": engagement_id,
+        "recommendations": ranked,
+        "coverage": interview_coverage(record),
+        "domain_policy": policy,
+    }
 
 
 def set_primary_kit(
@@ -143,6 +162,12 @@ def set_primary_kit(
 
 def draft_discovery_pack(engagement_id: str) -> dict[str, Any]:
     record = _require(engagement_id)
+    policy = domain_satisfaction(record)
+    if not policy["may_draft_discovery"]:
+        raise ValueError(
+            "domain coverage incomplete: interview or note_domain_skip for "
+            + ", ".join(policy["unsatisfied_domains"])
+        )
     primary = record.get("primary_kit")
     if not primary:
         raise ValueError("set primary_kit before drafting discovery")
@@ -342,4 +367,70 @@ def catalog_summary() -> dict[str, Any]:
         "process_count": len(items),
         "domains": sorted({i["domain_id"] for i in items}),
         "processes": items,
+    }
+
+
+def engagement_session_brief(engagement_id: str) -> dict[str, Any]:
+    record = _require(engagement_id)
+    return _session_brief(record)
+
+
+def advance_interview(engagement_id: str, process_id: str | None = None) -> dict[str, Any]:
+    record = _require(engagement_id)
+    return _advance_interview(record, process_id=process_id)
+
+
+def note_domain_skip(engagement_id: str, domain_id: str, reason: str) -> dict[str, Any]:
+    record = _require(engagement_id)
+    record = _note_domain_skip(record, domain_id, reason)
+    return save_engagement(record)
+
+
+def propose_engagement_gate(
+    engagement_id: str,
+    gate: str,
+    decision: str,
+    *,
+    note: str = "",
+) -> dict[str, Any]:
+    record = _require(engagement_id)
+    return _propose_gate(record, gate, decision, note=note)
+
+
+def record_answer_with_loop(
+    engagement_id: str,
+    *,
+    process_id: str,
+    question_id: str,
+    answer: str,
+    mark_skipped: bool = False,
+) -> dict[str, Any]:
+    """Record answer and return follow-up + auto-advance next action."""
+    record = record_answer(
+        engagement_id,
+        process_id=process_id,
+        question_id=question_id,
+        answer=answer,
+        mark_skipped=mark_skipped,
+    )
+    follow = None if mark_skipped else suggest_follow_up(
+        process_id=process_id,
+        question_id=question_id,
+        answer=answer,
+    )
+    if follow:
+        next_action = {"status": "follow_up", "follow_up": follow}
+    else:
+        next_action = _advance_interview(record, process_id=process_id)
+    brief = _session_brief(record)
+    return {
+        "engagement": record,
+        "follow_up": follow,
+        "next_action": next_action,
+        "session_brief": {
+            "coverage_pct": brief["coverage_pct"],
+            "domain_policy": brief["domain_policy"],
+            "guidance": brief["guidance"],
+            "top_kits": brief["top_kits"][:3],
+        },
     }

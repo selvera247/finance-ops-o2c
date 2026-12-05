@@ -110,21 +110,110 @@ def record_interview_answer(
     answer: str,
     mark_skipped: bool = False,
 ) -> dict[str, Any]:
-    """Capture one interview answer (AIDM-verified notes)."""
+    """Capture one interview answer; returns follow-up or auto-advance next_action."""
     try:
-        record = mot.record_answer(
+        result = mot.record_answer_with_loop(
             engagement_id,
             process_id=process_id,
             question_id=question_id,
             answer=answer,
             mark_skipped=mark_skipped,
         )
-        nxt = mot.get_next_interview_prompt(engagement_id, process_id)
         return _ok(
             "record_interview_answer",
             "discovery_agent",
             {"engagement_id": engagement_id, "process_id": process_id, "question_id": question_id},
-            {"engagement_id": engagement_id, "engagement": record, "next_prompt": nxt},
+            {
+                "engagement_id": engagement_id,
+                "engagement": result["engagement"],
+                "follow_up": result["follow_up"],
+                "next_action": result["next_action"],
+                "session_brief": result["session_brief"],
+            },
+        )
+    except Exception as exc:  # noqa: BLE001
+        return _err(exc)
+
+
+def engagement_session_brief(engagement_id: str) -> dict[str, Any]:
+    """Agent-led session brief: coverage, domain gaps, top kits, next_action."""
+    try:
+        brief = mot.engagement_session_brief(engagement_id)
+        return _ok(
+            "engagement_session_brief",
+            "discovery_agent",
+            {"engagement_id": engagement_id},
+            {"engagement_id": engagement_id, "brief": brief},
+        )
+    except Exception as exc:  # noqa: BLE001
+        return _err(exc)
+
+
+def advance_interview(engagement_id: str, process_id: str = "") -> dict[str, Any]:
+    """Auto-select next interview question (optionally bound to process_id)."""
+    try:
+        action = mot.advance_interview(engagement_id, process_id=process_id or None)
+        return _ok(
+            "advance_interview",
+            "discovery_agent",
+            {"engagement_id": engagement_id, "process_id": process_id or None},
+            {"engagement_id": engagement_id, "next_action": action},
+        )
+    except Exception as exc:  # noqa: BLE001
+        return _err(exc)
+
+
+def suggest_follow_up(process_id: str, question_id: str, answer: str) -> dict[str, Any]:
+    """Return a follow-up prompt if the answer is thin; else needed=false."""
+    try:
+        from finance_ops.practice.agent_loop import suggest_follow_up as _sf
+
+        follow = _sf(process_id=process_id, question_id=question_id, answer=answer)
+        evidence = record_evidence(
+            agent="discovery_agent",
+            action="suggest_follow_up",
+            inputs={"process_id": process_id, "question_id": question_id},
+            outputs={"needed": bool(follow)},
+            sources=["practice:agent_loop"],
+        )
+        return {
+            "status": "ok",
+            "follow_up": follow,
+            "needed": bool(follow),
+            "evidence_id": evidence["evidence_id"],
+        }
+    except Exception as exc:  # noqa: BLE001
+        return _err(exc)
+
+
+def note_domain_skip(engagement_id: str, domain_id: str, reason: str) -> dict[str, Any]:
+    """Skip an OCFO domain (o2c|close|p2p) with an explicit reason before rank/draft."""
+    try:
+        record = mot.note_domain_skip(engagement_id, domain_id, reason)
+        return _ok(
+            "note_domain_skip",
+            "discovery_agent",
+            {"engagement_id": engagement_id, "domain_id": domain_id},
+            {"engagement_id": engagement_id, "domain_skips": record.get("domain_skips"), "engagement": record},
+        )
+    except Exception as exc:  # noqa: BLE001
+        return _err(exc)
+
+
+def propose_engagement_gate(
+    engagement_id: str,
+    gate: str,
+    decision: str,
+    note: str = "",
+) -> dict[str, Any]:
+    """Propose a gate decision without applying it (soft autonomy)."""
+    try:
+        proposal = mot.propose_engagement_gate(engagement_id, gate, decision, note=note)
+        return _ok(
+            "propose_engagement_gate",
+            "controls_agent",
+            {"engagement_id": engagement_id, "gate": gate, "decision": decision},
+            {"engagement_id": engagement_id, "proposal": proposal},
         )
     except Exception as exc:  # noqa: BLE001
         return _err(exc)

@@ -139,7 +139,8 @@ See [MOTIONS.md](./MOTIONS.md).
 
 ## 12. Follow-ons
 
-- Engagement workspace UI over the spine templates  
-- Transcript → discovery draft with DM verification gate  
+- **Wave 1 agent-led loop:** [SPEC-agent-led-loop.md](./SPEC-agent-led-loop.md)  
+- Wave 2: transcript/notes ingest with DM confirm  
+- Wave 3: AIDM cockpit UI  
 - First Close and first P2P Draft kits from real discovery  
 - Separate talk tracks per kit for pursuit teams  

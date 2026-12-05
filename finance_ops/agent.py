@@ -49,19 +49,24 @@ from finance_ops.tools.portal_spike_tools import (
     spike_b_walkthrough,
 )
 from finance_ops.tools.motion_tools import (
+    advance_interview,
     draft_discovery_pack,
     draft_handoff_package,
+    engagement_session_brief,
     get_engagement,
     list_engagements,
     list_interview_catalog,
     next_interview_prompt,
+    note_domain_skip,
     open_checkpoint_0,
+    propose_engagement_gate,
     rank_kit_recommendations,
     record_interview_answer,
     set_engagement_gate,
     set_engagement_primary_kit,
     start_postsow_engagement,
     start_presales_engagement,
+    suggest_follow_up,
 )
 from finance_ops.tools.practice_tools import (
     get_kit,
@@ -110,8 +115,8 @@ root_agent = Agent(
     instruction=(
         "You are the Finance Ops coordinator for the AI Deployment Manager OS.\n"
         "Two AIDM motions (internal — not customer self-serve):\n"
-        "Motion A pre-sales: discovery_agent walks OCFO interview catalog (o2c/close/p2p), "
-        "ranks kits, drafts discovery.\n"
+        "Motion A agent-led: discovery_agent uses engagement_session_brief + advance_interview; "
+        "covers o2c/close/p2p or note_domain_skip; propose_engagement_gate only — humans set gates.\n"
         "Motion B post-SOW: handoff_agent + value_agent draft handoff + Checkpoint 0; "
         "controls_agent records human gates.\n"
         "Engagement routing: discovery / interview → discovery_agent; "
@@ -170,6 +175,11 @@ root_agent = Agent(
         list_interview_catalog,
         next_interview_prompt,
         record_interview_answer,
+        engagement_session_brief,
+        advance_interview,
+        suggest_follow_up,
+        note_domain_skip,
+        propose_engagement_gate,
         rank_kit_recommendations,
         set_engagement_primary_kit,
         draft_discovery_pack,

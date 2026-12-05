@@ -74,6 +74,12 @@ MOTION_TOOLS: frozenset[str] = frozenset(
         "set_engagement_gate",
         "get_engagement",
         "list_engagements",
+        # Wave 1 agent-led loop
+        "engagement_session_brief",
+        "advance_interview",
+        "suggest_follow_up",
+        "note_domain_skip",
+        "propose_engagement_gate",
     }
 )
 
