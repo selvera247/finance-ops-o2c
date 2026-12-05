@@ -5,12 +5,11 @@ In-memory only by default — does not apply matches or require Cloud Run URL.
 
 from __future__ import annotations
 
-import csv
-import io
 from pathlib import Path
 from typing import Any, BinaryIO, TextIO
 
 from finance_ops.ar_queue.application.free_visibility import build_free_visibility_report
+from finance_ops.lib.csv_parse import map_row, read_csv_rows
 
 PAYMENT_ALIASES = {
     "payment_id": ("payment_id", "paymentid", "id", "txn_id", "transaction_id"),
@@ -35,53 +34,10 @@ INVOICE_ALIASES = {
 }
 
 
-def _norm_header(name: str) -> str:
-    return "".join(ch for ch in name.strip().lower().replace(" ", "_") if ch.isalnum() or ch == "_")
-
-
-def _map_row(
-    raw: dict[str, str],
-    aliases: dict[str, tuple[str, ...]],
-) -> dict[str, Any]:
-    norm = {_norm_header(k): (v or "").strip() for k, v in raw.items() if k is not None}
-    # also allow keys without underscores
-    flat = {k.replace("_", ""): v for k, v in norm.items()}
-    out: dict[str, Any] = {}
-    for dest, names in aliases.items():
-        val = ""
-        for n in names:
-            key = _norm_header(n)
-            if key in norm and norm[key] != "":
-                val = norm[key]
-                break
-            if key.replace("_", "") in flat and flat[key.replace("_", "")] != "":
-                val = flat[key.replace("_", "")]
-                break
-        out[dest] = val
-    return out
-
-
-def _read_csv_rows(source: str | Path | TextIO | BinaryIO) -> list[dict[str, str]]:
-    if isinstance(source, (str, Path)):
-        path = Path(source)
-        with path.open(newline="", encoding="utf-8-sig") as fh:
-            return list(csv.DictReader(fh))
-    if isinstance(source, (bytes, bytearray)):
-        text = io.StringIO(source.decode("utf-8-sig"))
-        return list(csv.DictReader(text))
-    # file-like
-    raw = source.read()
-    if isinstance(raw, bytes):
-        text = io.StringIO(raw.decode("utf-8-sig"))
-    else:
-        text = io.StringIO(raw)
-    return list(csv.DictReader(text))
-
-
 def parse_payments_csv(source: str | Path | TextIO | BinaryIO) -> list[dict[str, Any]]:
     rows = []
-    for i, raw in enumerate(_read_csv_rows(source), start=2):
-        mapped = _map_row(raw, PAYMENT_ALIASES)
+    for raw in read_csv_rows(source):
+        mapped = map_row(raw, PAYMENT_ALIASES)
         pid = str(mapped.get("payment_id") or "").strip().upper()
         if not pid:
             continue
@@ -95,8 +51,8 @@ def parse_payments_csv(source: str | Path | TextIO | BinaryIO) -> list[dict[str,
 
 def parse_invoices_csv(source: str | Path | TextIO | BinaryIO) -> list[dict[str, Any]]:
     rows = []
-    for raw in _read_csv_rows(source):
-        mapped = _map_row(raw, INVOICE_ALIASES)
+    for raw in read_csv_rows(source):
+        mapped = map_row(raw, INVOICE_ALIASES)
         iid = str(mapped.get("invoice_id") or "").strip().upper()
         if not iid:
             continue

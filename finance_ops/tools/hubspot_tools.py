@@ -17,6 +17,7 @@ from finance_ops.integrations.hubspot_client import (
     get_client,
 )
 from finance_ops.lib.evidence import record_evidence
+from finance_ops.lib.serialize import clean_row as _clean_row
 from finance_ops.runtime.a2a import EvidenceRef
 from finance_ops.runtime.circuit_breaker import CircuitOpenError
 from finance_ops.runtime.sanitize import (
@@ -480,10 +481,6 @@ def compare_sold_contracted_invoiced(
     )
     result["evidence_refs"] = evidence_refs
     return result
-
-
-def _clean_row(row: dict[str, Any]) -> dict[str, Any]:
-    return {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in row.items()}
 
 
 def enrich_aging_hubspot(customer_id: str, company_id: str = "") -> dict[str, Any]:

@@ -5,16 +5,12 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any
 
-from data_plane.config import DATA_DIR
 from data_plane.warehouse import db
+from finance_ops.lib import fixtures
 
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
-
-
-def _load_json(name: str) -> Any:
-    return json.loads((DATA_DIR / name).read_text(encoding="utf-8"))
 
 
 def ingest_batch(run_id: str | None = None) -> dict[str, Any]:
@@ -24,11 +20,13 @@ def ingest_batch(run_id: str | None = None) -> dict[str, Any]:
     con = db.connect()
     try:
         now = _now()
-        invoices = _load_json("invoices.json")
-        payments = _load_json("payments.json")
-        contracts = _load_json("contracts.json")
-        graph = _load_json("knowledge_graph.json")
-        corpus = _load_json("rag_corpus.json")
+        # Re-read fixtures each run (same as prior disk load; avoid stale cache).
+        fixtures.reload_fixtures()
+        invoices = fixtures.invoices()
+        payments = fixtures.payments()
+        contracts = fixtures.contracts()
+        graph = fixtures.knowledge_graph()
+        corpus = fixtures.rag_corpus()
 
         for table in ("invoices", "payments", "contracts", "kg_nodes", "kg_edges", "policy_docs"):
             con.execute(f"DELETE FROM {table}")

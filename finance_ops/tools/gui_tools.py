@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from finance_ops.lib.evidence import record_evidence
+from finance_ops.lib.serialize import clean_row
 from finance_ops.runtime.circuit_breaker import DEFAULT_BREAKER, CircuitOpenError
 
 
@@ -102,9 +103,7 @@ def list_portal_extracts(
     rows = repo.portal_extracts(
         portal_id=portal_id, extract_type=extract_type, entity_id=entity_id
     )
-    clean = [
-        {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()} for r in rows
-    ]
+    clean = [clean_row(r) for r in rows]
     result = {
         "status": "success",
         "count": len(clean),
