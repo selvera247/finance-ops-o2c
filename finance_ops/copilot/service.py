@@ -291,7 +291,12 @@ def list_queue(
         overlays = case_store.load_overlays(case_ids)
         cases = [_row_to_case(r, overlays[str(r["exception_id"])]).model_dump() for r in rows]
     elif detail == "digest":
+        # Digest needs hyp lines/summary text only — drop audit/guidance from memory.
         overlays = case_store.load_overlays(case_ids)
+        for ov in overlays.values():
+            ov["audit"] = []
+            ov["guidance"] = None
+            ov["raw_hypothesis"] = None
         cases = [
             _row_to_case_digest(r, overlays[str(r["exception_id"])]) for r in rows
         ]

@@ -295,6 +295,37 @@ def portal_extracts(
     return db.query_dicts(sql, params)
 
 
+def get_portal_extract(
+    *,
+    external_id: str,
+    portal_id: str | None = None,
+) -> dict[str, Any] | None:
+    """Lookup one portal extract by external_id — avoid full-table scans.
+
+    When ``portal_id`` is set, prefer that portal but fall back to any match
+    in a single query (one DuckDB connect).
+    """
+    external_id = external_id.strip().upper()
+    if not external_id or not _warehouse_ready():
+        return None
+    from data_plane.warehouse import db
+
+    if portal_id:
+        rows = db.query_dicts(
+            "SELECT * FROM portal_extracts WHERE UPPER(external_id) = ? "
+            "ORDER BY CASE WHEN portal_id = ? THEN 0 ELSE 1 END, "
+            "ingested_at DESC LIMIT 1",
+            [external_id, portal_id],
+        )
+    else:
+        rows = db.query_dicts(
+            "SELECT * FROM portal_extracts WHERE UPPER(external_id) = ? "
+            "ORDER BY ingested_at DESC LIMIT 1",
+            [external_id],
+        )
+    return rows[0] if rows else None
+
+
 def source_label() -> str:
     mode = data_mode()
     if mode == "bigquery":

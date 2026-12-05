@@ -70,6 +70,35 @@ def _client():
     return bigquery.Client(project=project), project
 
 
+def _bq_get_by_upper_id(table: str, id_column: str, value: str) -> dict[str, Any] | None:
+    """Primary-key style lookup — avoid full-table list then filter."""
+    value = value.strip().upper()
+    if not value:
+        return None
+    try:
+        client, project = _client()
+        dataset = bigquery_dataset()
+        from google.cloud import bigquery
+
+        sql = (
+            f"SELECT * FROM `{project}.{dataset}.{table}` "
+            f"WHERE UPPER({id_column}) = @id LIMIT 1"
+        )
+        job_config = bigquery.QueryJobConfig(
+            query_parameters=[bigquery.ScalarQueryParameter("id", "STRING", value)]
+        )
+        rows = list(client.query(sql, job_config=job_config))
+        return dict(rows[0]) if rows else None
+    except Exception:
+        from data_plane.warehouse import db
+
+        rows = db.query_dicts(
+            f"SELECT * FROM {table} WHERE UPPER({id_column}) = ? LIMIT 1",
+            [value],
+        )
+        return rows[0] if rows else None
+
+
 def bq_list_invoices(
     *, customer_id: str | None = None, open_only: bool = False
 ) -> list[dict[str, Any]]:
@@ -167,27 +196,15 @@ def bq_list_contracts(
 
 
 def bq_get_invoice(invoice_id: str) -> dict[str, Any] | None:
-    rows = bq_list_invoices()
-    for row in rows:
-        if str(row.get("invoice_id", "")).upper() == invoice_id.upper():
-            return row
-    return None
+    return _bq_get_by_upper_id("invoices", "invoice_id", invoice_id)
 
 
 def bq_get_payment(payment_id: str) -> dict[str, Any] | None:
-    rows = bq_list_payments()
-    for row in rows:
-        if str(row.get("payment_id", "")).upper() == payment_id.upper():
-            return row
-    return None
+    return _bq_get_by_upper_id("payments", "payment_id", payment_id)
 
 
 def bq_get_contract(contract_id: str) -> dict[str, Any] | None:
-    rows = bq_list_contracts(active_only=False)
-    for row in rows:
-        if str(row.get("contract_id", "")).upper() == contract_id.upper():
-            return row
-    return None
+    return _bq_get_by_upper_id("contracts", "contract_id", contract_id)
 
 
 def bq_apply_payment_match(payment_id: str, invoice_id: str) -> dict[str, Any]:
