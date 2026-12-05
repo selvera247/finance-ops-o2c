@@ -14,6 +14,8 @@
 | [SPEC.md](./SPEC.md) | Executable product spec + MVP acceptance |
 | [MOTIONS.md](./MOTIONS.md) | Agentic Motion A (pre-sales) + Motion B (post-SOW) — AIDM-only |
 | [SPEC-agent-led-loop.md](./SPEC-agent-led-loop.md) | Wave 1: agent-led interview loop + next steps (Wave 2/3) |
+| [SPEC-live-coach-audio.md](./SPEC-live-coach-audio.md) | Half-day experiment: Mac + local Whisper live coach (Granola = SoR) |
+| [live-coach/COACH_PROMPT.md](./live-coach/COACH_PROMPT.md) | Prompt template for live coach dry-run |
 | [kit-registry.md](./kit-registry.md) | Full kit library (Ready / Draft / Stub) |
 | `finance_ops/practice/kit_registry.yaml` | Machine-readable registry for agents/tools |
 | `finance_ops/practice/interview_catalog.yaml` | OCFO processes to interview (o2c/close/p2p) |

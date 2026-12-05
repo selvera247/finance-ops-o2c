@@ -6,6 +6,7 @@ __pycache__/
 .evidence/
 .copilot/
 .warehouse/
+.live_coach/
 docs/ocfo-practice/engagements/*.md
 !docs/ocfo-practice/engagements/.gitkeep
 .downloads/

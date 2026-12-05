@@ -74,8 +74,11 @@ Follow-up templates ask for owner, system, or volume — never invent them.
 
 ## 8. Next steps (after Wave 1)
 
+### Live coach (parallel track — Mac + local Whisper)
+See [SPEC-live-coach-audio.md](./SPEC-live-coach-audio.md): BlackHole → local ASR → coach next-Q; Granola remains SoR. No live engagement writes.
+
 ### Wave 2 — Evidence ingest
-1. `ingest_interview_notes(engagement_id, text)` → candidate answer map  
+1. `ingest_interview_notes(engagement_id, text)` → candidate answer map (prefer **Granola** export, not live ASR)  
 2. DM confirm/reject before commit  
 3. `draft_discovery_pack` v2 fills problem statement only from confirmed answers  
 4. Optional transcript chunk ingest with citation offsets  
