@@ -3,7 +3,7 @@
 **Purpose:** Freeze what to build after discovery so FDE (custom) or Enablement (ChatGPT / Codex / Cowork) can execute without re-discovering.  
 **Upstream:** Frozen [discovery output](./ocfo-discovery-output-format.md) (gate = Go).  
 **Downstream:** [Value-capture checkpoint](./ocfo-value-capture-checkpoint.md) (baseline = Checkpoint 0 from discovery §7; post-launch = Checkpoint 1+).  
-**Kits:** [Cash-app exceptions](./ocfo-kit-cash-app-exceptions.md) · [Internal ops mirror](./ocfo-internal-ops-mirror.md)
+**Kits:** [Registry](./kit-registry.md) · [Cash-app exceptions](./ocfo-kit-cash-app-exceptions.md) · [Internal ops mirror](./ocfo-internal-ops-mirror.md) · [SPEC](./SPEC.md)
 
 **Assumptions**
 - One primary workflow per package.

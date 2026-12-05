@@ -1,19 +1,45 @@
-# OCFO AI-native practice kit
+# OCFO — Finance AI Deployment Manager practice
 
-**Practice assets for Eliza OCFO Delivery Managers** — structured discovery, handoff, value capture, process kits, and internal ops cadence. These are consulting/delivery templates, **not** runtime Copilot application code.
+**Product framing:** AI Deployment Manager OS for Finance — run pre-sales discovery and post-win build/enable across OCFO (O2C, close, P2P).  
+**O2C cash-app** is the flagship **kit** and reference build, not the product ceiling.
 
-**Practice:** Eliza — OpenAI Advanced Partner; AI-native consulting; growing OCFO practice (O2C, close, P2P).  
-**Role context:** Senior AI Deployment Manager, Finance — discovery, structured requirements, FDE/Enablement partnership, testing, measured value, pattern extraction.  
+**Practice:** Eliza — OpenAI Advanced Partner; AI-native consulting; growing OCFO practice.  
+**Role:** Senior AI Deployment Manager, Finance — discovery, structured requirements, FDE/Enablement partnership, testing, measured value, pattern extraction.  
 **Thesis:** AI inside delivery; discovery → reusable structured output; measurement contract per engagement; standardized handoffs; human judgment on prioritization, controls, context.
 
-## Templates
+## Spec & registry
+
+| Doc | Purpose |
+| --- | --- |
+| [SPEC.md](./SPEC.md) | Executable product spec + MVP acceptance |
+| [kit-registry.md](./kit-registry.md) | Full kit library (Ready / Draft / Stub) |
+| `finance_ops/practice/kit_registry.yaml` | Machine-readable registry for agents/tools |
+
+## Spine templates
 
 1. [Discovery output format](./ocfo-discovery-output-format.md)
 2. [DM → FDE/Enablement handoff](./ocfo-handoff-package-template.md)
 3. [Value-capture checkpoint](./ocfo-value-capture-checkpoint.md)
-4. [Cash-app exceptions kit](./ocfo-kit-cash-app-exceptions.md)
-5. [Internal ops mirror](./ocfo-internal-ops-mirror.md)
+4. [Internal ops mirror](./ocfo-internal-ops-mirror.md)
 
 **Spine:** Discover → Gate → Handoff → Build/Enable → Pilot → Value checkpoint → Pattern extract → Kit update
 
-**Reference build:** AR cash-app Copilot and related product docs live under [`docs/`](../) (architecture, Copilot MVP, eval, etc.).
+## Flagship kit
+
+- [Cash-app exceptions](./ocfo-kit-cash-app-exceptions.md) — Ready · pre-sales demo + post-win kickoff packaged
+
+All other process/platform kits: see [kit-registry.md](./kit-registry.md).
+
+## Engagement agents (runtime)
+
+ADK specialists (draft assistants; humans gate material decisions):
+
+- `discovery_agent` · `controls_agent` · `handoff_agent` · `value_agent`
+
+Practice tools: `list_kits`, `get_kit`, `list_engagement_spine` (read-only).
+
+O2C reference specialists (`invoice_agent`, `payments_agent`, `contracts_agent`, `reconciliation_agent`) remain for the cash-app build.
+
+## Reference build
+
+AR cash-app Copilot and portfolio runtime live under [`docs/`](../) (architecture, Copilot MVP, eval, Cloud Run).
