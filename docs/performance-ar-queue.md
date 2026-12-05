@@ -21,6 +21,9 @@ Hot-path optimizations for speed, memory, and scale on the exception queue.
 5. **Cache before ensure** — list/metrics return TTL hits without opening DuckDB.
 6. **Legacy queue metrics** — `_cash_app_lane` uses `GROUP BY status` aggregates + PK walkthrough lookups (no full payments materialization).
 7. **Schema DDL memo** — `schema.sql` text cached in-process after first read.
+8. **Investigate reuses Sync match cache** — `ar:match:{pid}` warm hits skip re-score; open-invoice catalog aligns with batch scoring.
+9. **Slim investigate audit** — `slim_audit_detail` drops nested hyp dumps from audit JSON (full hyp stays on overlay).
+10. **HubSpot gap triage** — one `list_invoices` preload for offline sold-vs-invoiced math (no per-customer N+1).
 
 ## Benchmark
 
