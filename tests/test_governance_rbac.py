@@ -117,6 +117,7 @@ def test_registered_tools_match_allowlist() -> None:
         contracts_agent,
         reconciliation_agent,
     ]
+    # live coach tools are allowlisted on discovery + coordinator (checked via tool loop)
     for agent in agents:
         assert agent.before_tool_callback is before_tool_rbac
         for tool in agent.tools or []:

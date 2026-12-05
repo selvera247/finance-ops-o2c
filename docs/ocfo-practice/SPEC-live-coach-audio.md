@@ -227,18 +227,31 @@ Repo `.gitignore` must include `.live_coach/`.
 - [x] Coach prompt template under `docs/ocfo-practice/live-coach/`  
 - [x] `.live_coach/` gitignored  
 
+### Code acceptance (CI)
+
+- [x] `finance_ops/practice/live_coach.py` — session/window + `suggest_next_question` (no ENG writes)  
+- [x] Read-only tools: `live_coach_suggest_next_question`, `live_coach_read_window`, `live_coach_forbidden_mutators`  
+- [x] CLI: `scripts/live_coach/run_live_coach.py` (`init` / `window` / `suggest` / `simulate`)  
+- [x] `tests/test_live_coach.py` — pass bar (≥3 catalog suggestions, engagement unchanged)  
+- [x] Fixture windows under `tests/fixtures/live_coach/`  
+
+```bash
+PYTHONPATH=. pytest -q tests/test_live_coach.py
+PYTHONPATH=. python scripts/live_coach/run_live_coach.py simulate --fixture-dir tests/fixtures/live_coach
+```
+
 ### Experiment acceptance (AIDM runs on Mac — not CI)
 
-- [ ] Steps 1–5 executed  
-- [ ] Pass bar met  
-- [ ] Short retro noted in `docs/ocfo-practice/live-coach/RETRO.md` (optional local; do not commit secrets)
+- [ ] Steps 1–5 executed (BlackHole + local Whisper feed `window.txt`)  
+- [ ] Pass bar met on a real dry-run call  
+- [ ] Short retro noted locally (do not commit secrets)
 
 ---
 
 ## 9. Next steps (after pass)
 
-1. **Segmented capture script** (repo `scripts/live_coach/`) — start/stop + rolling `window.txt` without hand-rolled ffmpeg each time.  
-2. **Cursor local-listen skill** wrapping the same pipe (`listen start|stop`, `coach`).  
+1. **Mac capture helper** — `scripts/live_coach/capture_blackhole.sh` start/stop + rolling `window.txt` via local mlx-whisper.  
+2. **Cursor local-listen skill** wrapping capture + `run_live_coach.py suggest`.  
 3. **Wave 2 Granola ingest** — `ingest_interview_notes` with DM confirm (live window still non-authoritative).  
 4. Only then consider AgentCall for **demo/speak/screen-share**, not notes.
 
