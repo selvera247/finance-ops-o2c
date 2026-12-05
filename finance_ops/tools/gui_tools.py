@@ -6,11 +6,7 @@ from typing import Any
 
 from finance_ops.lib.evidence import record_evidence
 from finance_ops.lib.serialize import clean_row
-from finance_ops.runtime.circuit_breaker import DEFAULT_BREAKER, CircuitOpenError
-
-
-def _tool(name: str) -> None:
-    DEFAULT_BREAKER.record_tool(name)
+from finance_ops.runtime.circuit_breaker import CircuitOpenError, guard as _tool
 
 
 def fetch_legacy_bank_statement() -> dict[str, Any]:

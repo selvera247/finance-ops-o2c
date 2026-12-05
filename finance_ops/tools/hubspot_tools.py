@@ -54,6 +54,38 @@ def _client_or_error() -> HubSpotClient | dict[str, Any]:
         return _err("denied", "hubspot_token_missing", detail=str(exc))
 
 
+def _assoc_ids(assoc_payload: dict[str, Any]) -> list[str]:
+    """Normalize HubSpot association payloads (v3/v4 shapes) to unique object ids."""
+    ids: list[str] = []
+    for row in assoc_payload.get("results") or []:
+        to_obj = row.get("toObjectId") or row.get("id")
+        if to_obj is not None:
+            ids.append(str(to_obj))
+        for t in row.get("to") or []:
+            if t.get("toObjectId") is not None:
+                ids.append(str(t["toObjectId"]))
+    return list(dict.fromkeys(ids))
+
+
+def _fetch_associated_objects(
+    client: HubSpotClient,
+    *,
+    object_type: str,
+    ids: list[str],
+    properties: list[str],
+    allowlist: frozenset[str],
+) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    for oid in ids:
+        raw = client.get_object(object_type, oid, properties=properties)
+        items.append(
+            sanitize_for_export(
+                {"id": raw.get("id"), "properties": _props(raw, allowlist)}
+            )
+        )
+    return items
+
+
 def get_company(company_id: str) -> dict[str, Any]:
     """Read a HubSpot company by id (minimal properties)."""
     client = _client_or_error()
@@ -170,24 +202,13 @@ def get_deal_line_items(deal_id: str) -> dict[str, Any]:
         return _err("error", "deal_id required")
     try:
         assoc = client.list_associations("deals", deal_id, "line_items")
-        ids: list[str] = []
-        for row in assoc.get("results") or []:
-            to_obj = row.get("toObjectId") or row.get("id")
-            if to_obj is not None:
-                ids.append(str(to_obj))
-            # v4 shape: [{"toObjectId": ...}]
-            for t in row.get("to") or []:
-                if t.get("toObjectId") is not None:
-                    ids.append(str(t["toObjectId"]))
-        ids = list(dict.fromkeys(ids))
-        items = []
-        for lid in ids:
-            raw = client.get_object("line_items", lid, properties=_LINE_PROPS)
-            items.append(
-                sanitize_for_export(
-                    {"id": raw.get("id"), "properties": _props(raw, HUBSPOT_LINE_ALLOWLIST)}
-                )
-            )
+        items = _fetch_associated_objects(
+            client,
+            object_type="line_items",
+            ids=_assoc_ids(assoc),
+            properties=_LINE_PROPS,
+            allowlist=HUBSPOT_LINE_ALLOWLIST,
+        )
         result = {
             "status": "success",
             "deal_id": deal_id,
@@ -220,23 +241,13 @@ def get_open_tickets_for_company(company_id: str, limit: int = 25) -> dict[str, 
     limit = max(1, min(int(limit), 50))
     try:
         assoc = client.list_associations("companies", company_id, "tickets")
-        ids: list[str] = []
-        for row in assoc.get("results") or []:
-            to_obj = row.get("toObjectId") or row.get("id")
-            if to_obj is not None:
-                ids.append(str(to_obj))
-            for t in row.get("to") or []:
-                if t.get("toObjectId") is not None:
-                    ids.append(str(t["toObjectId"]))
-        ids = list(dict.fromkeys(ids))[:limit]
-        tickets = []
-        for tid in ids:
-            raw = client.get_object("tickets", tid, properties=_TICKET_PROPS)
-            tickets.append(
-                sanitize_for_export(
-                    {"id": raw.get("id"), "properties": _props(raw, HUBSPOT_TICKET_ALLOWLIST)}
-                )
-            )
+        tickets = _fetch_associated_objects(
+            client,
+            object_type="tickets",
+            ids=_assoc_ids(assoc)[:limit],
+            properties=_TICKET_PROPS,
+            allowlist=HUBSPOT_TICKET_ALLOWLIST,
+        )
         result = {
             "status": "success",
             "company_id": company_id,

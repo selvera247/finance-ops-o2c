@@ -18,15 +18,24 @@ def bigquery_status() -> dict[str, Any]:
 
         duck_ready = DUCKDB_PATH.exists()
         if duck_ready:
+            row = db.query_dicts(
+                """
+                SELECT
+                  (SELECT COUNT(*) FROM invoices) AS invoices,
+                  (SELECT COUNT(*) FROM payments) AS payments,
+                  (SELECT COUNT(*) FROM customer_features) AS features,
+                  (SELECT COUNT(*) FROM stream_events) AS stream_events,
+                  (SELECT COUNT(*) FROM bank_statements) AS bank_statements,
+                  (SELECT COUNT(*) FROM portal_extracts) AS portal_extracts
+                """
+            )[0]
             counts = {
-                "invoices": db.query_dicts("SELECT COUNT(*) AS n FROM invoices")[0]["n"],
-                "payments": db.query_dicts("SELECT COUNT(*) AS n FROM payments")[0]["n"],
-                "features": db.query_dicts("SELECT COUNT(*) AS n FROM customer_features")[0]["n"],
-                "stream_events": db.query_dicts("SELECT COUNT(*) AS n FROM stream_events")[0]["n"],
-                "bank_statements": db.query_dicts("SELECT COUNT(*) AS n FROM bank_statements")[0]["n"],
-                "portal_extracts": db.query_dicts("SELECT COUNT(*) AS n FROM portal_extracts")[0][
-                    "n"
-                ],
+                "invoices": row["invoices"],
+                "payments": row["payments"],
+                "features": row["features"],
+                "stream_events": row["stream_events"],
+                "bank_statements": row["bank_statements"],
+                "portal_extracts": row["portal_extracts"],
             }
     except Exception as exc:  # noqa: BLE001
         counts = {"error": str(exc)}
