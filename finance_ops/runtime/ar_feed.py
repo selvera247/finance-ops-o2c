@@ -264,6 +264,19 @@ def triage_hubspot_gaps(
     )
     targets = [t for t in targets if t]
 
+    # Lazy one-shot invoice preload for offline gap math (avoid N list_invoices).
+    invoices_by_customer: dict[str, list[dict[str, Any]]] | None = None
+
+    def _invoices_for(cust: str) -> list[dict[str, Any]]:
+        nonlocal invoices_by_customer
+        if invoices_by_customer is None:
+            invoices_by_customer = {}
+            for inv in repo.list_invoices(open_only=False) or []:
+                key = str(inv.get("customer_id") or "").upper()
+                if key:
+                    invoices_by_customer.setdefault(key, []).append(inv)
+        return invoices_by_customer.get(cust, [])
+
     for cust in targets:
         fixture = next(
             (r for r in fixture_rows if str(r.get("customer_id") or "").upper() == cust),
@@ -297,7 +310,7 @@ def triage_hubspot_gaps(
                     )
                 continue
 
-        invoices = list(repo.list_invoices(customer_id=cust, open_only=False))
+        invoices = _invoices_for(cust)
         invoiced = sum(float(i.get("amount") or 0) for i in invoices)
         open_invoiced = sum(
             float(i.get("amount") or 0)

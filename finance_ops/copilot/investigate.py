@@ -65,29 +65,39 @@ def load_payment_score_context(
     When ``resolve_customer_from_payment`` is True (investigate path), missing
     ``customer_id`` falls back to the payment row. Evidence GET keeps the
     exception-row customer only so list behavior stays unchanged.
+
+    Reuses ``ar:match:{pid}`` from Sync when warm (same open-invoice scoring).
     """
+    from finance_ops.ar_queue.adapters.ttl_cache import DEFAULT_QUEUE_CACHE
+
     pid = payment_id.strip().upper() if payment_id else ""
     payment = repo.get_payment(pid) if pid else None
     resolved_customer = str(customer_id) if customer_id else None
     invoices: list[dict[str, Any]] = []
 
     # Cap invoice catalog for scoring/evidence — demo+prod customers rarely need more.
+    # Prefer open invoices (aligns with Sync batch scoring); closed rows rarely help match.
     _INV_CAP = max(20, int(os.getenv("COPILOT_INVOICE_SCORE_LIMIT", "100") or "100"))
     if resolved_customer:
         invoices = list(
-            repo.list_invoices(customer_id=resolved_customer, open_only=False) or []
+            repo.list_invoices(customer_id=resolved_customer, open_only=True) or []
         )[:_INV_CAP]
     elif resolve_customer_from_payment and payment:
         cust = payment.get("customer_id")
         if cust:
             resolved_customer = str(cust)
             invoices = list(
-                repo.list_invoices(customer_id=resolved_customer, open_only=False) or []
+                repo.list_invoices(customer_id=resolved_customer, open_only=True) or []
             )[:_INV_CAP]
 
-    if payment:
+    scored: dict[str, Any] | None = None
+    if payment and pid:
+        cached = DEFAULT_QUEUE_CACHE.get(f"ar:match:{pid}")
+        if isinstance(cached, dict) and cached.get("status") != "not_found":
+            scored = cached
+    if payment and scored is None:
         scored = score_against_invoices(payment, invoices)
-    else:
+    if scored is None:
         scored = {
             "status": "not_found",
             "payment": None,
@@ -574,31 +584,34 @@ def investigate_case(
     ]
 
     # Single overlay write (hypothesis + summary + audit) instead of 3 RMW cycles.
+    # Slim audit detail — full hypothesis stays on overlay top-level fields.
     case_store.persist_investigation(
         case_id,
         hypothesis=hypothesis,
         summary=summary,
         actor=actor,
-        audit_detail={
-            "case_id": case_id,
-            "customer_id": customer_id,
-            "payment_id": payment_id,
-            "invoice_ids": invoice_ids,
-            "remittance_ids": remittance_ids,
-            "email_ids": email_ids,
-            "retriever_version": evidence.retriever_version,
-            "model_id": hypothesis.model_id,
-            "prompt_version": hypothesis.prompt_version,
-            "confidence_band": hypothesis.confidence_band,
-            "citation_map": [c.model_dump() for c in hypothesis.citation_map],
-            "raw_hypothesis": hypothesis.model_dump(),
-            "mode": mode,
-            "rules_only": rules_only,
-            "candidate_count": len(scored.get("candidates") or []),
-            "recommendation": scored.get("recommendation"),
-            "email_evidence": evidence.email_enabled,
-            "insufficient_data": hypothesis.insufficient_data,
-        },
+        audit_detail=case_store.slim_audit_detail(
+            {
+                "case_id": case_id,
+                "customer_id": customer_id,
+                "payment_id": payment_id,
+                "invoice_ids": invoice_ids,
+                "remittance_ids": remittance_ids,
+                "email_ids": email_ids,
+                "retriever_version": evidence.retriever_version,
+                "model_id": hypothesis.model_id,
+                "prompt_version": hypothesis.prompt_version,
+                "confidence_band": hypothesis.confidence_band,
+                "citation_map": [c.model_dump() for c in hypothesis.citation_map],
+                "raw_hypothesis": hypothesis.model_dump(),
+                "mode": mode,
+                "rules_only": rules_only,
+                "candidate_count": len(scored.get("candidates") or []),
+                "recommendation": scored.get("recommendation"),
+                "email_evidence": evidence.email_enabled,
+                "insufficient_data": hypothesis.insufficient_data,
+            }
+        ),
     )
 
     llm_skipped = (
