@@ -125,7 +125,19 @@ Engagement agents are **draft assistants**. They must not invent client baseline
 - Claiming value without Checkpoint 0  
 - Coordinator or engagement agents calling payment/approval mutators  
 
-## 11. Follow-ons (after MVP)
+## 11. Agentic motions (v1.1)
+
+See [MOTIONS.md](./MOTIONS.md).
+
+| Motion | When | Agentic flow |
+| --- | --- | --- |
+| **A Pre-sales** | Opportunity | Interview catalog (o2c/close/p2p) → rank kits → primary kit → discovery draft → go/revise |
+| **B Post-SOW** | SOW signed | Convert/open engagement → handoff Path A/B → Checkpoint 0 → human accept |
+
+**Audience:** AIDM internal OS — not customer self-serve.  
+**Runtime:** motion tools + engagement store (`.warehouse/engagements/`) + CLI `scripts/run_ocfo_motion.py`.
+
+## 12. Follow-ons
 
 - Engagement workspace UI over the spine templates  
 - Transcript → discovery draft with DM verification gate  

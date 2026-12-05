@@ -1,4 +1,4 @@
-"""OCFO practice kit registry — Deployment Manager OS."""
+"""OCFO practice kit registry + AIDM motions."""
 
 from finance_ops.practice.kits import (
     get_kit,

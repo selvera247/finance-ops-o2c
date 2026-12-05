@@ -1,0 +1,117 @@
+version: 1
+purpose: OCFO process interview catalog for AIDM pre-sales (Motion A)
+domains:
+  - id: o2c
+    name: Order-to-Cash
+    processes:
+      - id: cash-app
+        name: Cash application / unmatched payments
+        kit_slugs: [cash-app-exceptions, ar-exception-queue, unmatched-cash-visibility]
+        prompts:
+          - Who owns unmatched cash today, and what queue do they work from?
+          - What share of AR exceptions is cash-app vs disputes vs other?
+          - Where does remittance evidence live (email, PDF, portal, lockbox)?
+          - What is the current apply path in the ERP (manual steps)?
+          - What would make reviewers distrust an AI match proposal?
+      - id: portal-remittance
+        name: Portal / remittance exceptions
+        kit_slugs: [portal-remittance-exceptions, cash-app-exceptions]
+        prompts:
+          - Which payer/portals lack APIs and force manual extract?
+          - How are remittance exceptions classified today?
+          - What is time-to-clear for portal exceptions vs bank cash?
+      - id: revenue-leakage
+        name: Sold vs invoiced leakage
+        kit_slugs: [revenue-leakage-sold-vs-invoiced]
+        prompts:
+          - How do closed-won CRM deals reconcile to invoices today?
+          - Is leakage mostly timing, partial bill, or missed invoice?
+          - Who owns the gap list (RevOps, AR, Sales)?
+      - id: collections
+        name: Collections prioritization
+        kit_slugs: [collections-coaching]
+        prompts:
+          - How is aging prioritized for chase?
+          - What coaching or scripts exist today?
+          - Is outbound email/call ownership clear?
+      - id: disputes
+        name: Disputes / deductions / short-pays
+        kit_slugs: [dispute-packets, credit-memo-exceptions]
+        prompts:
+          - How are disputes logged and evidenced?
+          - Credit memo vs short-pay handling?
+          - What % of cash-app time is actually dispute work?
+  - id: close
+    name: Record-to-Report / Close
+    processes:
+      - id: close-checklist
+        name: Close checklist exceptions
+        kit_slugs: [close-checklist-exceptions]
+        prompts:
+          - What does the close calendar look like (owners, days)?
+          - Which checklist items slip most often?
+          - Where do exceptions get stuck (reconcile, JE, IC)?
+      - id: reconcile-flux
+        name: Account reconcile / flux explain
+        kit_slugs: [reconcile-flux-explain]
+        prompts:
+          - Which accounts require flux narratives?
+          - What systems feed the reconciler?
+          - What citation standard does controllership require?
+      - id: journal-entries
+        name: Journal entry assist
+        kit_slugs: [journal-entry-assist]
+        prompts:
+          - Who can propose vs approve JEs?
+          - Dual-control requirements?
+          - Common recurring JE patterns?
+      - id: intercompany
+        name: Intercompany exceptions
+        kit_slugs: [intercompany-exceptions]
+        prompts:
+          - How are IC breaks detected?
+          - Settlement / elimination timing pain?
+      - id: accruals
+        name: Accrual / cutoff
+        kit_slugs: [accrual-cutoff-assist]
+        prompts:
+          - How are cutoff candidates identified?
+          - Controller review path?
+  - id: p2p
+    name: Procure-to-Pay
+    processes:
+      - id: ap-invoice
+        name: AP invoice exceptions
+        kit_slugs: [ap-invoice-exceptions]
+        prompts:
+          - What AP exception types dominate volume?
+          - Invoice intake channels (email, portal, EDI)?
+      - id: three-way-match
+        name: 3-way match exceptions
+        kit_slugs: [three-way-match-exceptions]
+        prompts:
+          - PO / receipt / invoice break patterns?
+          - Who resolves match fails today?
+      - id: vendor-master
+        name: Vendor master exceptions
+        kit_slugs: [vendor-master-exceptions]
+        prompts:
+          - Bank detail / duplicate vendor risks?
+          - Approval path for vendor changes?
+      - id: payment-run
+        name: Payment run exceptions
+        kit_slugs: [payment-run-exceptions]
+        prompts:
+          - Payment run cadence and approval controls?
+          - Common hold reasons?
+      - id: duplicate-invoice
+        name: Duplicate invoice detection
+        kit_slugs: [duplicate-invoice-detection]
+        prompts:
+          - How are duplicates caught today (if at all)?
+          - False-positive tolerance?
+cross_cutting_prompts:
+  - Systems of record (ERP, CRM, banks, portals) and access path for a pilot?
+  - What must never be automated without a human gate?
+  - Pilot users (roles, n) and sponsor for go/revise?
+  - Success metric the CFO would believe in 60–90 days?

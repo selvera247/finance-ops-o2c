@@ -6,6 +6,8 @@ __pycache__/
 .evidence/
 .copilot/
 .warehouse/
+docs/ocfo-practice/engagements/*.md
+!docs/ocfo-practice/engagements/.gitkeep
 .downloads/
 *.sqlite
 data/incoming/**/processed/

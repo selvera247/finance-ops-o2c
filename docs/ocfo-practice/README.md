@@ -12,8 +12,29 @@
 | Doc | Purpose |
 | --- | --- |
 | [SPEC.md](./SPEC.md) | Executable product spec + MVP acceptance |
+| [MOTIONS.md](./MOTIONS.md) | Agentic Motion A (pre-sales) + Motion B (post-SOW) — AIDM-only |
 | [kit-registry.md](./kit-registry.md) | Full kit library (Ready / Draft / Stub) |
 | `finance_ops/practice/kit_registry.yaml` | Machine-readable registry for agents/tools |
+| `finance_ops/practice/interview_catalog.yaml` | OCFO processes to interview (o2c/close/p2p) |
+
+**Audience:** Internal for the AI Deployment Manager (and FDE/Enablement). Not customer self-serve.
+
+### Agentic motions (quick start)
+
+```bash
+# Motion A — pre-sales interview across OCFO
+PYTHONPATH=. python scripts/run_ocfo_motion.py presales --client "Acme" --owner "CJ"
+PYTHONPATH=. python scripts/run_ocfo_motion.py catalog
+PYTHONPATH=. python scripts/run_ocfo_motion.py interview --engagement ENG-... --process cash-app
+PYTHONPATH=. python scripts/run_ocfo_motion.py rank --engagement ENG-...
+PYTHONPATH=. python scripts/run_ocfo_motion.py set-kit --engagement ENG-... --kit cash-app-exceptions
+PYTHONPATH=. python scripts/run_ocfo_motion.py draft-discovery --engagement ENG-... --export
+
+# Motion B — post-SOW kickoff
+PYTHONPATH=. python scripts/run_ocfo_motion.py postsow --client "Acme" --sow SOW-1 --kit cash-app-exceptions --from-engagement ENG-...
+PYTHONPATH=. python scripts/run_ocfo_motion.py handoff --engagement ENG-... --path A --export
+PYTHONPATH=. python scripts/run_ocfo_motion.py checkpoint0 --engagement ENG-... --export
+```
 
 ## Spine templates
 
