@@ -19,14 +19,8 @@ from finance_ops.runtime.circuit_breaker import CircuitOpenError, guard as _guar
 
 def _find_extract(claim_id: str) -> dict[str, Any] | None:
     claim_id = claim_id.strip().upper()
-    for row in repo.portal_extracts(portal_id="payer_availity"):
-        if str(row.get("external_id") or "").upper() == claim_id:
-            return row
-    # Fallback any portal
-    for row in repo.portal_extracts():
-        if str(row.get("external_id") or "").upper() == claim_id:
-            return row
-    return None
+    # Prefer payer_availity; single query falls back to any portal.
+    return repo.get_portal_extract(external_id=claim_id, portal_id="payer_availity")
 
 
 def classify_portal_exception(claim_id: str) -> dict[str, Any]:

@@ -91,25 +91,60 @@ def _time_to_approve_stats(approvals: list[Any]) -> dict[str, Any]:
 
 
 def _cash_app_lane() -> dict[str, Any]:
+    """Cash-app lane metrics — SQL aggregates when warehouse ready (avoid full scan)."""
     from data_plane import repository as repo
+    from data_plane.config import DUCKDB_PATH, data_mode
 
-    payments = repo.list_payments()
-    matched = [p for p in payments if str(p.get("status") or "").lower() == "matched"]
-    open_exc = [
-        p
-        for p in payments
-        if str(p.get("status") or "").lower() in {"unmatched", "partial"}
-    ]
+    payment_count = 0
+    matched_count = 0
+    matched_usd = 0.0
+    open_exc_count = 0
+    open_exc_usd = 0.0
+
+    use_sql = data_mode() != "fixtures" and DUCKDB_PATH.exists()
+    if use_sql:
+        from data_plane.warehouse import db
+
+        rows = db.query_dicts(
+            """
+            SELECT LOWER(COALESCE(status, '')) AS status,
+                   COUNT(*) AS n,
+                   COALESCE(SUM(amount), 0) AS usd
+            FROM payments
+            GROUP BY LOWER(COALESCE(status, ''))
+            """
+        )
+        for r in rows:
+            n = int(r.get("n") or 0)
+            usd = float(r.get("usd") or 0)
+            payment_count += n
+            st = str(r.get("status") or "")
+            if st == "matched":
+                matched_count = n
+                matched_usd = usd
+            elif st in {"unmatched", "partial"}:
+                open_exc_count += n
+                open_exc_usd += usd
+    else:
+        payments = repo.list_payments()
+        payment_count = len(payments)
+        matched = [
+            p for p in payments if str(p.get("status") or "").lower() == "matched"
+        ]
+        open_exc = [
+            p
+            for p in payments
+            if str(p.get("status") or "").lower() in {"unmatched", "partial"}
+        ]
+        matched_count = len(matched)
+        matched_usd = sum(_amount(p) for p in matched)
+        open_exc_count = len(open_exc)
+        open_exc_usd = sum(_amount(p) for p in open_exc)
+
+    # Walkthrough uses PK lookups — do not retain the full payments table.
     walkthrough = []
     for pid in SPIKE_A_WALKTHROUGH:
-        row = next(
-            (
-                p
-                for p in payments
-                if str(p.get("payment_id") or "").upper() == pid
-            ),
-            None,
-        )
+        row = repo.get_payment(pid)
         walkthrough.append(
             {
                 "id": pid,
@@ -128,11 +163,11 @@ def _cash_app_lane() -> dict[str, Any]:
         "name": "cash_app",
         "spike": "A",
         "entry_tool": "request_cash_app_approval",
-        "payment_count": len(payments),
-        "matched_count": len(matched),
-        "matched_usd": round(sum(_amount(p) for p in matched), 2),
-        "open_exception_count": len(open_exc),
-        "open_exception_usd": round(sum(_amount(p) for p in open_exc), 2),
+        "payment_count": payment_count,
+        "matched_count": matched_count,
+        "matched_usd": round(matched_usd, 2),
+        "open_exception_count": open_exc_count,
+        "open_exception_usd": round(open_exc_usd, 2),
         "walkthrough": walkthrough,
     }
 

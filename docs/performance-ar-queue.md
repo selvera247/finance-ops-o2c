@@ -15,10 +15,12 @@ Hot-path optimizations for speed, memory, and scale on the exception queue.
 ## Strategies shipped
 
 1. **Batch scoring** — `score_payments_batch` preloads open invoices once, scores in memory (`_score_against_invoices`). Used by sync + `triage_unmatched_payments`.
-2. **PK lookups** — `get_payment` / `get_invoice` use DuckDB `WHERE UPPER(id)=?`, BQ get helpers, or fixture iteration — not `list_*` + filter.
+2. **PK lookups** — `get_payment` / `get_invoice` / `get_contract` use DuckDB `WHERE UPPER(id)=?`, BQ get helpers (`_bq_get_by_upper_id`), or fixture iteration — not `list_*` + filter.
 3. **Batch upsert** — `upsert_exceptions_batch` one connection, chunked existing-row load, single `invalidate_queue_cache`.
-4. **Portal one-scan** — map `portal_extracts()` by `external_id`, then classify.
+4. **Portal one-scan** — map `portal_extracts()` by `external_id`, then classify; single-claim path uses `get_portal_extract`.
 5. **Cache before ensure** — list/metrics return TTL hits without opening DuckDB.
+6. **Legacy queue metrics** — `_cash_app_lane` uses `GROUP BY status` aggregates + PK walkthrough lookups (no full payments materialization).
+7. **Schema DDL memo** — `schema.sql` text cached in-process after first read.
 
 ## Benchmark
 

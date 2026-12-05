@@ -25,6 +25,15 @@ _CONNECT_HELD_GUARD = threading.Lock()
 # Keyed by warehouse path so tests that swap DUCKDB_PATH still re-init.
 _SCHEMA_READY_FOR: str | None = None
 _SCHEMA_GUARD = threading.Lock()
+# Cache schema DDL text — avoid disk read on every cold-path init.
+_SCHEMA_SQL: str | None = None
+
+
+def _schema_sql() -> str:
+    global _SCHEMA_SQL
+    if _SCHEMA_SQL is None:
+        _SCHEMA_SQL = SCHEMA_PATH.read_text(encoding="utf-8")
+    return _SCHEMA_SQL
 
 
 @contextmanager
@@ -78,9 +87,10 @@ def close_connection(con: duckdb.DuckDBPyConnection | None) -> None:
 def init_schema(con: duckdb.DuckDBPyConnection | None = None) -> None:
     global _SCHEMA_READY_FOR
     path_key = str(data_config.DUCKDB_PATH.resolve())
+    ddl = _schema_sql()
     # Caller-provided connection always applies (bootstrap / tests may share con).
     if con is not None:
-        con.execute(SCHEMA_PATH.read_text(encoding="utf-8"))
+        con.execute(ddl)
         with _SCHEMA_GUARD:
             _SCHEMA_READY_FOR = path_key
         return
@@ -91,7 +101,7 @@ def init_schema(con: duckdb.DuckDBPyConnection | None = None) -> None:
         ):
             return
     with connection() as owned:
-        owned.execute(SCHEMA_PATH.read_text(encoding="utf-8"))
+        owned.execute(ddl)
     with _SCHEMA_GUARD:
         _SCHEMA_READY_FOR = path_key
 
