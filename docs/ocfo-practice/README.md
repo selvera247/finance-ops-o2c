@@ -16,6 +16,7 @@
 | [SPEC-agent-led-loop.md](./SPEC-agent-led-loop.md) | Wave 1: agent-led interview loop + next steps (Wave 2/3) |
 | [SPEC-live-coach-audio.md](./SPEC-live-coach-audio.md) | Half-day experiment: Mac + local Whisper live coach (Granola = SoR) |
 | [live-coach/COACH_PROMPT.md](./live-coach/COACH_PROMPT.md) | Prompt template for live coach dry-run |
+| [`evals/live_coach/`](../../evals/live_coach/) | L1 transcript-segment gold scoreboard (primary coach quality measure) |
 | `scripts/live_coach/run_live_coach.py` | init / window / suggest / simulate (no ENG writes) |
 | [kit-registry.md](./kit-registry.md) | Full kit library (Ready / Draft / Stub) |
 | `finance_ops/practice/kit_registry.yaml` | Machine-readable registry for agents/tools |

@@ -236,8 +236,9 @@ Repo `.gitignore` must include `.live_coach/`.
 - [x] Fixture windows under `tests/fixtures/live_coach/`  
 
 ```bash
-PYTHONPATH=. pytest -q tests/test_live_coach.py
+PYTHONPATH=. pytest -q tests/test_live_coach.py tests/test_live_coach_scoreboard.py
 PYTHONPATH=. python scripts/live_coach/run_live_coach.py simulate --fixture-dir tests/fixtures/live_coach
+PYTHONPATH=. python evals/live_coach/run_scoreboard.py
 ```
 
 ### Experiment acceptance (AIDM runs on Mac — not CI)
@@ -248,16 +249,32 @@ PYTHONPATH=. python scripts/live_coach/run_live_coach.py simulate --fixture-dir 
 
 ---
 
-## 9. Next steps (after pass)
+## 9. Eval ladder (success measure)
+
+**Do not use raw meeting recordings as the primary CI gate.** Prefer the Copilot-style gold scoreboard:
+
+| Layer | Measure | Command |
+| --- | --- | --- |
+| L0 | Unit / no ENG writes | `pytest tests/test_live_coach.py` |
+| **L1 (primary)** | After each transcript segment, acceptable next catalog Q | `python evals/live_coach/run_scoreboard.py` |
+| L2 | Same expects after local ASR on audio clips | Mac / optional later |
+| L3 | Live BlackHole usefulness | Manual dry-run |
+
+Details + gold scenario: [`evals/live_coach/EVAL.md`](../../evals/live_coach/EVAL.md).
+
+Recording → assess “what should have been asked” is **L2/L3**; L1 is what tells you coach quality without mixing in ASR noise.
+
+## 10. Next steps (after pass)
 
 1. **Mac capture helper** — `scripts/live_coach/capture_blackhole.sh` start/stop + rolling `window.txt` via local mlx-whisper.  
 2. **Cursor local-listen skill** wrapping capture + `run_live_coach.py suggest`.  
 3. **Wave 2 Granola ingest** — `ingest_interview_notes` with DM confirm (live window still non-authoritative).  
-4. Only then consider AgentCall for **demo/speak/screen-share**, not notes.
+4. Expand gold segments from real dry-run transcripts; only then score ASR windows (L2).  
+5. Only then consider AgentCall for **demo/speak/screen-share**, not notes.
 
 ---
 
-## 10. Open questions (resolve in retro)
+## 11. Open questions (resolve in retro)
 
 - mlx-whisper vs whisper.cpp latency on your Mac?  
 - Is Multi-Output stable for Meet + headphones?  

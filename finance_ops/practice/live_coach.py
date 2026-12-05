@@ -38,10 +38,43 @@ FORBIDDEN_ENGAGEMENT_MUTATORS: frozenset[str] = frozenset(
     }
 )
 
+# Longer / more specific cues score higher so "ap invoice" / "three-way" beat
+# ambiguous words that also appear in AR copy (e.g. bare "invoice").
 _DOMAIN_CUES: dict[str, tuple[str, ...]] = {
-    "o2c": ("cash app", "cash-app", "unmatched", "remittance", "ar exception", "collections", "invoice"),
-    "close": ("close", "flux", "journal", "reconcile", "accrual", "intercompany", "blackline"),
-    "p2p": ("ap ", "accounts payable", "purchase order", "three-way", "3-way", "vendor", "payment run"),
+    "o2c": (
+        "cash app",
+        "cash-app",
+        "unmatched",
+        "remittance",
+        "ar exception",
+        "accounts receivable",
+        "collections",
+        "ar ",
+    ),
+    "close": (
+        "month-end close",
+        "month end close",
+        "close calendar",
+        "flux",
+        "journal",
+        "reconcile",
+        "accrual",
+        "intercompany",
+        "blackline",
+        "controller",
+    ),
+    "p2p": (
+        "procure-to-pay",
+        "accounts payable",
+        "ap invoice",
+        "ap ",
+        "purchase order",
+        "three-way",
+        "3-way",
+        "vendor",
+        "payment run",
+        "p2p",
+    ),
 }
 
 
@@ -136,12 +169,18 @@ def read_engagement_id(session_id: str) -> str:
 
 
 def _cue_domains(window_text: str) -> list[str]:
+    """Return domains ordered by cue strength (strongest first)."""
     low = (window_text or "").lower()
-    hits: list[str] = []
+    scored: list[tuple[int, str]] = []
     for domain, cues in _DOMAIN_CUES.items():
-        if any(c in low for c in cues):
-            hits.append(domain)
-    return hits
+        matched = [c for c in cues if c in low]
+        if not matched:
+            continue
+        # Prefer more hits and longer phrases (specificity).
+        score = sum(len(c) for c in matched) + 10 * len(matched)
+        scored.append((score, domain))
+    scored.sort(key=lambda row: (-row[0], row[1]))
+    return [domain for _, domain in scored]
 
 
 def _prompt_from_brief(brief: dict[str, Any]) -> dict[str, Any] | None:
