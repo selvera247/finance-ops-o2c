@@ -58,9 +58,29 @@ PRACTICE_TOOLS: frozenset[str] = frozenset(
     }
 )
 
+# AIDM motion tools (draft engagements / interview / gates — no money movement).
+MOTION_TOOLS: frozenset[str] = frozenset(
+    {
+        "start_presales_engagement",
+        "start_postsow_engagement",
+        "list_interview_catalog",
+        "next_interview_prompt",
+        "record_interview_answer",
+        "rank_kit_recommendations",
+        "set_engagement_primary_kit",
+        "draft_discovery_pack",
+        "draft_handoff_package",
+        "open_checkpoint_0",
+        "set_engagement_gate",
+        "get_engagement",
+        "list_engagements",
+    }
+)
+
 ENGAGEMENT_COMMON_TOOLS: frozenset[str] = frozenset(
     {
         *PRACTICE_TOOLS,
+        *MOTION_TOOLS,
         "flag_for_human_review",
         "get_evidence",
         "recent_evidence",
@@ -77,8 +97,9 @@ ENGAGEMENT_COMMON_TOOLS: frozenset[str] = frozenset(
 AGENT_TOOL_POLICY: dict[str, frozenset[str]] = {
     "finance_ops_coordinator": frozenset(
         {
-            # practice / engagement (read-only kit registry)
+            # practice / engagement (kit registry + AIDM motions)
             *PRACTICE_TOOLS,
+            *MOTION_TOOLS,
             # evidence / policy / read
             "search_policies",
             "flag_for_human_review",

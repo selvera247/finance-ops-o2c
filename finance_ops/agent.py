@@ -48,6 +48,21 @@ from finance_ops.tools.portal_spike_tools import (
     classify_portal_exception,
     spike_b_walkthrough,
 )
+from finance_ops.tools.motion_tools import (
+    draft_discovery_pack,
+    draft_handoff_package,
+    get_engagement,
+    list_engagements,
+    list_interview_catalog,
+    next_interview_prompt,
+    open_checkpoint_0,
+    rank_kit_recommendations,
+    record_interview_answer,
+    set_engagement_gate,
+    set_engagement_primary_kit,
+    start_postsow_engagement,
+    start_presales_engagement,
+)
 from finance_ops.tools.practice_tools import (
     get_kit,
     list_engagement_spine,
@@ -94,13 +109,18 @@ root_agent = Agent(
     ),
     instruction=(
         "You are the Finance Ops coordinator for the AI Deployment Manager OS.\n"
-        "Engagement routing: discovery packs / kit fit → discovery_agent; "
-        "controls / evidence / HITL narrative → controls_agent; "
-        "Path A/B handoff / ACs → handoff_agent; "
-        "value checkpoints / scale-revise-stop → value_agent.\n"
+        "Two AIDM motions (internal — not customer self-serve):\n"
+        "Motion A pre-sales: discovery_agent walks OCFO interview catalog (o2c/close/p2p), "
+        "ranks kits, drafts discovery.\n"
+        "Motion B post-SOW: handoff_agent + value_agent draft handoff + Checkpoint 0; "
+        "controls_agent records human gates.\n"
+        "Engagement routing: discovery / interview → discovery_agent; "
+        "controls / gates → controls_agent; "
+        "Path A/B handoff → handoff_agent; "
+        "value checkpoints → value_agent.\n"
         "O2C reference routing: invoices/aging/risk → invoice_agent; payments → payments_agent; "
         "contracts → contracts_agent; graph entity walks → reconciliation_agent.\n"
-        "Practice: list_kits / get_kit / list_engagement_spine are read-only kit registry tools.\n"
+        "Practice tools: list_kits / get_kit / list_engagement_spine + motion tools.\n"
         "Never invent client baselines; never recommend unattended SoR write-back.\n"
         "IMPORTANT — portal / extract / SageSure / payer / bank statement requests:\n"
         "Do NOT transfer to reconciliation_agent. Call resolve_portal_with_fallback "
@@ -145,6 +165,19 @@ root_agent = Agent(
         list_kits,
         get_kit,
         list_engagement_spine,
+        start_presales_engagement,
+        start_postsow_engagement,
+        list_interview_catalog,
+        next_interview_prompt,
+        record_interview_answer,
+        rank_kit_recommendations,
+        set_engagement_primary_kit,
+        draft_discovery_pack,
+        draft_handoff_package,
+        open_checkpoint_0,
+        set_engagement_gate,
+        get_engagement,
+        list_engagements,
         search_policies,
         flag_for_human_review,
         get_evidence,

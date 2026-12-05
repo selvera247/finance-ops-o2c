@@ -28,9 +28,12 @@ finance_ops_coordinator
 ```
 
 Delegation uses ADK `sub_agents` (LLM-driven routing by specialist
-`description` + coordinator `instruction`). Engagement agents use read-only
-practice tools (`list_kits`, `get_kit`, `list_engagement_spine`) and must not
-call payment/approval mutators.
+`description` + coordinator `instruction`). Engagement agents use practice tools (`list_kits`, `get_kit`,
+`list_engagement_spine`) plus **AIDM motion tools** (pre-sales interview /
+post-SOW handoff) and must not call payment/approval mutators.
+
+Motions (AIDM-only): [ocfo-practice/MOTIONS.md](ocfo-practice/MOTIONS.md) —
+Motion A interviews o2c/close/p2p; Motion B kicks off after SOW.
 
 ## Data plane (current → target)
 
