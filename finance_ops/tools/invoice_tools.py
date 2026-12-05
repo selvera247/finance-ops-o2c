@@ -4,10 +4,7 @@ from typing import Any
 
 from data_plane import repository as repo
 from finance_ops.lib.evidence import record_evidence
-
-
-def _clean(row: dict[str, Any]) -> dict[str, Any]:
-    return {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in row.items()}
+from finance_ops.lib.serialize import clean_row as _clean
 
 
 def lookup_invoice(invoice_id: str) -> dict[str, Any]:

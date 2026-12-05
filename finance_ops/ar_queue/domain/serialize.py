@@ -1,10 +1,11 @@
-"""Row serialization helpers shared by domain scoring / projections."""
+"""Row serialization helpers shared by domain scoring / projections.
+
+Implementation lives in ``finance_ops.lib.serialize`` so agent tools can share
+the same helper without importing the AR queue domain package.
+"""
 
 from __future__ import annotations
 
-from typing import Any
+from finance_ops.lib.serialize import clean_row
 
-
-def clean_row(row: dict[str, Any]) -> dict[str, Any]:
-    """Coerce datetimes to ISO strings for JSON-safe tool/API payloads."""
-    return {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in row.items()}
+__all__ = ["clean_row"]

@@ -4,6 +4,7 @@ from typing import Any
 
 from data_plane import repository as repo
 from finance_ops.lib.evidence import record_evidence
+from finance_ops.lib.serialize import clean_row
 
 
 def lookup_customer_risk(customer_id: str) -> dict[str, Any]:
@@ -15,7 +16,7 @@ def lookup_customer_risk(customer_id: str) -> dict[str, Any]:
             "hint": "Run scripts/run_e2e_data_to_ai.py to compute features.",
         }
     else:
-        feat = {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in rows[0].items()}
+        feat = clean_row(rows[0])
         result = {"status": "success", "features": feat, "needs_review": False}
     result["evidence"] = record_evidence(
         agent="invoice_agent", action="lookup_customer_risk",

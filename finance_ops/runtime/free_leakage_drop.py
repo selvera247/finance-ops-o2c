@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-import csv
-import io
 from pathlib import Path
 from typing import Any, BinaryIO, TextIO
 
 from finance_ops.ar_queue.application.free_leakage import build_free_leakage_report
+from finance_ops.lib.csv_parse import map_row, read_csv_rows
 
 CLOSED_WON_ALIASES = {
     "customer_id": (
@@ -32,47 +31,10 @@ INVOICE_ALIASES = {
 }
 
 
-def _norm_header(name: str) -> str:
-    return "".join(
-        ch for ch in name.strip().lower().replace(" ", "_") if ch.isalnum() or ch == "_"
-    )
-
-
-def _map_row(raw: dict[str, str], aliases: dict[str, tuple[str, ...]]) -> dict[str, Any]:
-    norm = {_norm_header(k): (v or "").strip() for k, v in raw.items() if k is not None}
-    flat = {k.replace("_", ""): v for k, v in norm.items()}
-    out: dict[str, Any] = {}
-    for dest, names in aliases.items():
-        val = ""
-        for n in names:
-            key = _norm_header(n)
-            if key in norm and norm[key] != "":
-                val = norm[key]
-                break
-            compact = key.replace("_", "")
-            if compact in flat and flat[compact] != "":
-                val = flat[compact]
-                break
-        out[dest] = val
-    return out
-
-
-def _read_csv_rows(source: str | Path | TextIO | BinaryIO | bytes) -> list[dict[str, str]]:
-    if isinstance(source, (str, Path)):
-        with Path(source).open(newline="", encoding="utf-8-sig") as fh:
-            return list(csv.DictReader(fh))
-    if isinstance(source, (bytes, bytearray)):
-        return list(csv.DictReader(io.StringIO(source.decode("utf-8-sig"))))
-    raw = source.read()
-    if isinstance(raw, bytes):
-        return list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
-    return list(csv.DictReader(io.StringIO(raw)))
-
-
 def parse_closed_won_csv(source: str | Path | TextIO | BinaryIO | bytes) -> list[dict[str, Any]]:
     rows = []
-    for raw in _read_csv_rows(source):
-        mapped = _map_row(raw, CLOSED_WON_ALIASES)
+    for raw in read_csv_rows(source):
+        mapped = map_row(raw, CLOSED_WON_ALIASES)
         cust = str(mapped.get("customer_id") or "").strip().upper()
         if not cust:
             continue
@@ -85,8 +47,8 @@ def parse_closed_won_csv(source: str | Path | TextIO | BinaryIO | bytes) -> list
 
 def parse_invoices_csv(source: str | Path | TextIO | BinaryIO | bytes) -> list[dict[str, Any]]:
     rows = []
-    for raw in _read_csv_rows(source):
-        mapped = _map_row(raw, INVOICE_ALIASES)
+    for raw in read_csv_rows(source):
+        mapped = map_row(raw, INVOICE_ALIASES)
         iid = str(mapped.get("invoice_id") or "").strip().upper()
         cust = str(mapped.get("customer_id") or "").strip().upper()
         if not iid or not cust:

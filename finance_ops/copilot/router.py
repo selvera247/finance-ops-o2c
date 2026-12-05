@@ -36,9 +36,9 @@ def _gate_writes(
     authorization: str | None,
     x_api_token: str | None,
 ) -> None:
-    from finance_ops.serving import _require_write_token
+    from finance_ops.lib.http_auth import require_write_token
 
-    _require_write_token(authorization, x_api_token)
+    require_write_token(authorization, x_api_token)
 
 
 @router.get("/status")

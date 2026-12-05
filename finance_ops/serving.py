@@ -11,7 +11,6 @@ Cloud Run sets PORT; see deploy/entrypoint.sh.
 
 from __future__ import annotations
 
-import hmac
 import os
 from pathlib import Path
 from typing import Any
@@ -20,6 +19,13 @@ from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadF
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+
+from finance_ops.lib.http_auth import (
+    require_governance_token as _require_governance_token,
+    require_write_token as _require_write_token,
+    write_auth_status,
+    write_token_expected as _write_token_expected,
+)
 
 app = FastAPI(
     title="finance_ops",
@@ -50,101 +56,15 @@ if _COPILOT_UI_DIR.is_dir():
     )
 
 
-def _bearer_or_header_token(
-    authorization: str | None,
-    header_token: str | None,
-) -> str:
-    provided = (header_token or "").strip()
-    if provided:
-        return provided
-    if authorization:
-        auth = authorization.strip()
-        if auth.lower().startswith("bearer "):
-            return auth[7:].strip()
-    return ""
-
-
-def _write_token_expected() -> str:
-    """API write token; falls back to governance token if only that is set."""
-    return (
-        os.getenv("FINANCE_OPS_API_TOKEN", "").strip()
-        or os.getenv("FINANCE_OPS_GOVERNANCE_TOKEN", "").strip()
+def _html_page(path: Path, *, missing_detail: str) -> FileResponse:
+    """Serve a static HTML page with no-cache headers."""
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail=missing_detail)
+    return FileResponse(
+        path,
+        media_type="text/html; charset=utf-8",
+        headers={"Cache-Control": "no-cache"},
     )
-
-
-def _writes_locked() -> bool:
-    """Lock mutating routes on Cloud Run, or when explicitly enabled / token set."""
-    if os.getenv("FINANCE_OPS_LOCK_WRITES", "").lower() in {"1", "true", "yes"}:
-        return True
-    if _write_token_expected():
-        return True
-    # Cloud Run always sets K_SERVICE — fail closed for free-wedge demos.
-    if os.getenv("K_SERVICE", "").strip():
-        return True
-    return False
-
-
-def write_auth_status() -> dict[str, Any]:
-    locked = _writes_locked()
-    return {
-        "writes_locked": locked,
-        "token_configured": bool(_write_token_expected()),
-        "free_tier": "visibility",
-        "hint": (
-            "Free: GET /leakage (self-serve upload), GET /v1/ar/*, suggest/aging, "
-            "POST /v1/ar/free_visibility (cash) or /v1/ar/free_leakage (sold vs invoiced). "
-            "Mutating routes need Authorization: Bearer <FINANCE_OPS_API_TOKEN>"
-            if locked
-            else "local/dev: writes open (set FINANCE_OPS_API_TOKEN or LOCK_WRITES=1)"
-        ),
-    }
-
-
-def _require_governance_token(
-    authorization: str | None = None,
-    x_governance_token: str | None = None,
-) -> None:
-    """Fail closed: sweep/revoke HTTP routes need FINANCE_OPS_GOVERNANCE_TOKEN."""
-    expected = os.getenv("FINANCE_OPS_GOVERNANCE_TOKEN", "").strip()
-    if not expected:
-        raise HTTPException(
-            status_code=503,
-            detail="governance token not configured (FINANCE_OPS_GOVERNANCE_TOKEN)",
-        )
-    provided = _bearer_or_header_token(authorization, x_governance_token)
-    if not provided or not hmac.compare_digest(provided, expected):
-        raise HTTPException(status_code=401, detail="unauthorized governance call")
-
-
-def _require_write_token(
-    authorization: str | None = None,
-    x_api_token: str | None = None,
-) -> None:
-    """Gate paid/ops mutating routes (HITL apply, sync, triage, bootstrap).
-
-    - Token set or Cloud Run (K_SERVICE) or FINANCE_OPS_LOCK_WRITES → require auth
-    - Local/dev with no token and no lock → allow (pytest / uvicorn smoke)
-    """
-    if not _writes_locked():
-        return
-    expected = _write_token_expected()
-    if not expected:
-        raise HTTPException(
-            status_code=503,
-            detail=(
-                "write auth not configured — set FINANCE_OPS_API_TOKEN "
-                "(or FINANCE_OPS_GOVERNANCE_TOKEN) on Cloud Run"
-            ),
-        )
-    provided = _bearer_or_header_token(authorization, x_api_token)
-    if not provided or not hmac.compare_digest(provided, expected):
-        raise HTTPException(
-            status_code=401,
-            detail=(
-                "unauthorized write — free tier is read/suggest only; "
-                "send Authorization: Bearer <token> or X-API-Token"
-            ),
-        )
 
 
 class SearchBody(BaseModel):
@@ -178,49 +98,25 @@ class DecideBody(BaseModel):
 @app.get("/leakage")
 def leakage_self_serve() -> FileResponse:
     """Browser self-serve: upload closed-won + invoices → gap report. No account."""
-    if not _LEAKAGE_PAGE.is_file():
-        raise HTTPException(status_code=404, detail="leakage page missing")
-    return FileResponse(
-        _LEAKAGE_PAGE,
-        media_type="text/html; charset=utf-8",
-        headers={"Cache-Control": "no-cache"},
-    )
+    return _html_page(_LEAKAGE_PAGE, missing_detail="leakage page missing")
 
 
 @app.get("/copilot")
 def copilot_workbench() -> FileResponse:
     """Copilot workbench — component-layer UI wired to /v1/copilot/*."""
-    if not _COPILOT_PAGE.is_file():
-        raise HTTPException(status_code=404, detail="copilot page missing")
-    return FileResponse(
-        _COPILOT_PAGE,
-        media_type="text/html; charset=utf-8",
-        headers={"Cache-Control": "no-cache"},
-    )
+    return _html_page(_COPILOT_PAGE, missing_detail="copilot page missing")
 
 
 @app.get("/copilot/examples")
 def copilot_ui_examples() -> FileResponse:
     """Story fixtures for Copilot UI components (empty / loading / error / ready)."""
-    if not _COPILOT_EXAMPLES_PAGE.is_file():
-        raise HTTPException(status_code=404, detail="copilot examples page missing")
-    return FileResponse(
-        _COPILOT_EXAMPLES_PAGE,
-        media_type="text/html; charset=utf-8",
-        headers={"Cache-Control": "no-cache"},
-    )
+    return _html_page(_COPILOT_EXAMPLES_PAGE, missing_detail="copilot examples page missing")
 
 
 @app.get("/copilot/legacy")
 def copilot_legacy_shell() -> FileResponse:
     """Previous single-file shell (reference only)."""
-    if not _COPILOT_LEGACY_PAGE.is_file():
-        raise HTTPException(status_code=404, detail="legacy copilot page missing")
-    return FileResponse(
-        _COPILOT_LEGACY_PAGE,
-        media_type="text/html; charset=utf-8",
-        headers={"Cache-Control": "no-cache"},
-    )
+    return _html_page(_COPILOT_LEGACY_PAGE, missing_detail="legacy copilot page missing")
 
 
 @app.get("/health")
