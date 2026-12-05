@@ -80,6 +80,10 @@ MOTION_TOOLS: frozenset[str] = frozenset(
         "suggest_follow_up",
         "note_domain_skip",
         "propose_engagement_gate",
+        # Live coach (read-only coaching — never engagement mutators)
+        "live_coach_suggest_next_question",
+        "live_coach_read_window",
+        "live_coach_forbidden_mutators",
     }
 )
 

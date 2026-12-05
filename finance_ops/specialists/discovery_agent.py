@@ -11,6 +11,11 @@ from finance_ops.lib.config import default_model
 from finance_ops.tools.craft_tools import budget_pack_context, sanitize_payload
 from finance_ops.tools.governance_tools import flag_for_human_review, get_evidence, recent_evidence
 from finance_ops.tools.memory_tools import memory_get, memory_list, memory_put, memory_search
+from finance_ops.tools.live_coach_tools import (
+    live_coach_forbidden_mutators,
+    live_coach_read_window,
+    live_coach_suggest_next_question,
+)
 from finance_ops.tools.motion_tools import (
     advance_interview,
     draft_discovery_pack,
@@ -49,6 +54,8 @@ discovery_agent = Agent(
         "7) When may_rank: rank_kit_recommendations → set_engagement_primary_kit → "
         "draft_discovery_pack\n"
         "8) propose_engagement_gate for go/revise — NEVER call set_engagement_gate yourself\n"
+        "Live coach (during calls): live_coach_suggest_next_question with ASR window only — "
+        "NEVER record_interview_answer from live ASR; Granola is system of record after the call.\n"
         "Never invent baselines, volumes, or dollar savings. Never recommend unattended "
         "SoR write-back. Cite evidence_id."
     ),
@@ -57,6 +64,9 @@ discovery_agent = Agent(
         engagement_session_brief,
         advance_interview,
         suggest_follow_up,
+        live_coach_suggest_next_question,
+        live_coach_read_window,
+        live_coach_forbidden_mutators,
         note_domain_skip,
         propose_engagement_gate,
         list_interview_catalog,

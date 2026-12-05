@@ -48,6 +48,11 @@ from finance_ops.tools.portal_spike_tools import (
     classify_portal_exception,
     spike_b_walkthrough,
 )
+from finance_ops.tools.live_coach_tools import (
+    live_coach_forbidden_mutators,
+    live_coach_read_window,
+    live_coach_suggest_next_question,
+)
 from finance_ops.tools.motion_tools import (
     advance_interview,
     draft_discovery_pack,
@@ -178,6 +183,9 @@ root_agent = Agent(
         engagement_session_brief,
         advance_interview,
         suggest_follow_up,
+        live_coach_suggest_next_question,
+        live_coach_read_window,
+        live_coach_forbidden_mutators,
         note_domain_skip,
         propose_engagement_gate,
         rank_kit_recommendations,

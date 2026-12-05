@@ -1,0 +1,2 @@
+Accounts payable three-way match exceptions are stuck with the vendor master team.
+Payment run holds happen when PO receipts are late in the ERP.
