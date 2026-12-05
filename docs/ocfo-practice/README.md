@@ -13,6 +13,7 @@
 | --- | --- |
 | [SPEC.md](./SPEC.md) | Executable product spec + MVP acceptance |
 | [MOTIONS.md](./MOTIONS.md) | Agentic Motion A (pre-sales) + Motion B (post-SOW) — AIDM-only |
+| [SPEC-agent-led-loop.md](./SPEC-agent-led-loop.md) | Wave 1: agent-led interview loop + next steps (Wave 2/3) |
 | [kit-registry.md](./kit-registry.md) | Full kit library (Ready / Draft / Stub) |
 | `finance_ops/practice/kit_registry.yaml` | Machine-readable registry for agents/tools |
 | `finance_ops/practice/interview_catalog.yaml` | OCFO processes to interview (o2c/close/p2p) |
