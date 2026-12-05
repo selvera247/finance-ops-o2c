@@ -76,6 +76,8 @@ Coordinator tools: `search_policies`, `flag_for_human_review`,
 | --- | --- | --- |
 | L0 | Fixture/unit smoke | `pytest`, `evals/run_eval.py` |
 | L1 | Live chat (AI Studio) | `adk run finance_ops` / `adk web` |
+| L1 | Live-coach segment gold | `python evals/live_coach/run_scoreboard.py` |
+| L1 | Copilot scoreboard | `python evals/copilot/run_scoreboard.py` |
 | L2 | Trajectory scoring | `python evals/run_trajectory_eval.py` (`--dry-run` without key) |
 | L3+ | BigQuery / Vector / deploy | See roadmap below |
 
