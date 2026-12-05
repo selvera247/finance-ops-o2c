@@ -6,12 +6,8 @@ import json
 from typing import Any, Literal
 
 from finance_ops.lib.evidence import record_evidence
-from finance_ops.runtime.circuit_breaker import DEFAULT_BREAKER
+from finance_ops.runtime.circuit_breaker import guard as _guard
 from finance_ops.runtime.memory import DEFAULT_MEMORY, TIERS, Tier
-
-
-def _guard(tool_name: str) -> None:
-    DEFAULT_BREAKER.record_tool(tool_name)
 
 
 def _parse_value(value_json: str) -> Any:

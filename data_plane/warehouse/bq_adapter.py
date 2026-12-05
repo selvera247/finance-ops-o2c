@@ -182,6 +182,14 @@ def bq_get_payment(payment_id: str) -> dict[str, Any] | None:
     return None
 
 
+def bq_get_contract(contract_id: str) -> dict[str, Any] | None:
+    rows = bq_list_contracts(active_only=False)
+    for row in rows:
+        if str(row.get("contract_id", "")).upper() == contract_id.upper():
+            return row
+    return None
+
+
 def bq_apply_payment_match(payment_id: str, invoice_id: str) -> dict[str, Any]:
     """Set payment status=matched in BigQuery (and matched_invoice_id when column exists)."""
     try:

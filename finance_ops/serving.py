@@ -267,6 +267,34 @@ def api_ar_skus() -> dict[str, Any]:
     return list_skus()
 
 
+async def _run_free_csv_pair(
+    file_a: UploadFile,
+    file_b: UploadFile,
+    *,
+    runner: Any,
+    arg_a: str,
+    arg_b: str,
+    company_name: str,
+    top_n: int,
+) -> dict[str, Any]:
+    """Read two CSV uploads, run a free-wedge reporter, map errors to HTTP 400."""
+    bytes_a = await file_a.read()
+    bytes_b = await file_b.read()
+    if not bytes_a or not bytes_b:
+        raise HTTPException(status_code=400, detail="both CSV uploads are required")
+    report = runner(
+        **{
+            arg_a: bytes_a,
+            arg_b: bytes_b,
+            "company_name": company_name.strip() or None,
+            "top_n": top_n,
+        }
+    )
+    if report.get("status") != "success":
+        raise HTTPException(status_code=400, detail=report)
+    return report
+
+
 @app.post("/v1/ar/free_visibility")
 async def api_ar_free_visibility(
     payments_csv: UploadFile = File(..., description="Unmatched payments CSV"),
@@ -277,19 +305,15 @@ async def api_ar_free_visibility(
     """Free wedge — drop two CSVs, get suggestions + email markdown. No apply / no auth."""
     from finance_ops.runtime.free_csv_drop import run_free_csv_drop
 
-    payments_bytes = await payments_csv.read()
-    invoices_bytes = await invoices_csv.read()
-    if not payments_bytes or not invoices_bytes:
-        raise HTTPException(status_code=400, detail="both CSV uploads are required")
-    report = run_free_csv_drop(
-        payments_csv=payments_bytes,
-        invoices_csv=invoices_bytes,
-        company_name=company_name.strip() or None,
+    return await _run_free_csv_pair(
+        payments_csv,
+        invoices_csv,
+        runner=run_free_csv_drop,
+        arg_a="payments_csv",
+        arg_b="invoices_csv",
+        company_name=company_name,
         top_n=top_n,
     )
-    if report.get("status") != "success":
-        raise HTTPException(status_code=400, detail=report)
-    return report
 
 
 @app.post("/v1/ar/free_leakage")
@@ -304,19 +328,15 @@ async def api_ar_free_leakage(
     """Free wedge — sold vs invoiced leakage by customer. No apply / no auth."""
     from finance_ops.runtime.free_leakage_drop import run_free_leakage_drop
 
-    won_bytes = await closed_won_csv.read()
-    inv_bytes = await invoices_csv.read()
-    if not won_bytes or not inv_bytes:
-        raise HTTPException(status_code=400, detail="both CSV uploads are required")
-    report = run_free_leakage_drop(
-        closed_won_csv=won_bytes,
-        invoices_csv=inv_bytes,
-        company_name=company_name.strip() or None,
+    return await _run_free_csv_pair(
+        closed_won_csv,
+        invoices_csv,
+        runner=run_free_leakage_drop,
+        arg_a="closed_won_csv",
+        arg_b="invoices_csv",
+        company_name=company_name,
         top_n=top_n,
     )
-    if report.get("status") != "success":
-        raise HTTPException(status_code=400, detail=report)
-    return report
 
 
 @app.post("/v1/request_approval")

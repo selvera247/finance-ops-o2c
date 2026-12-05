@@ -5,12 +5,12 @@ from __future__ import annotations
 from typing import Any
 
 from finance_ops.lib.evidence import record_evidence
-from finance_ops.runtime.circuit_breaker import DEFAULT_BREAKER, CircuitOpenError
+from finance_ops.runtime.circuit_breaker import (
+    DEFAULT_BREAKER,
+    CircuitOpenError,
+    guard as _guard,
+)
 from finance_ops.runtime.hitl import DEFAULT_STORE
-
-
-def _guard(tool_name: str) -> None:
-    DEFAULT_BREAKER.record_tool(tool_name)
 
 
 def circuit_status() -> dict[str, Any]:

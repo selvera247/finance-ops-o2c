@@ -78,3 +78,8 @@ class CircuitBreaker:
 
 # Process-wide default breaker for tool wrappers
 DEFAULT_BREAKER = CircuitBreaker()
+
+
+def guard(tool_name: str) -> None:
+    """Record a tool call against the process-wide breaker (shared by tool modules)."""
+    DEFAULT_BREAKER.record_tool(tool_name)

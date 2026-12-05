@@ -6,12 +6,8 @@ import json
 from typing import Any
 
 from finance_ops.lib.evidence import record_evidence
-from finance_ops.runtime.circuit_breaker import DEFAULT_BREAKER
+from finance_ops.runtime.circuit_breaker import guard as _guard
 from finance_ops.runtime.sandbox import run_calc, run_python, sandbox_isolation_status
-
-
-def _guard(tool_name: str) -> None:
-    DEFAULT_BREAKER.record_tool(tool_name)
 
 
 def _parse_inputs(inputs_json: str) -> dict[str, Any]:

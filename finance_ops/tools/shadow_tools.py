@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from finance_ops.lib.evidence import record_evidence
-from finance_ops.runtime.circuit_breaker import DEFAULT_BREAKER
+from finance_ops.runtime.circuit_breaker import guard as _guard
 from finance_ops.runtime.shadow import (
     DEFAULT_SHADOW,
     SPIKE_A_WALKTHROUGH,
@@ -14,10 +14,6 @@ from finance_ops.runtime.shadow import (
     build_spike_a_shadow_bundle,
     build_spike_b_shadow_bundle,
 )
-
-
-def _guard(tool_name: str) -> None:
-    DEFAULT_BREAKER.record_tool(tool_name)
 
 
 def shadow_cash_app_trajectory(payment_id: str, invoice_id: str = "") -> dict[str, Any]:

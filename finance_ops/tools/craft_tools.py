@@ -6,14 +6,10 @@ import json
 from typing import Any
 
 from finance_ops.lib.evidence import record_evidence
-from finance_ops.runtime.circuit_breaker import DEFAULT_BREAKER
+from finance_ops.runtime.circuit_breaker import guard as _guard
 from finance_ops.runtime.context_budget import pack_context
 from finance_ops.runtime.sanitize import sanitize_for_export
 from finance_ops.runtime.self_heal import heal_result, run_with_heal
-
-
-def _guard(name: str) -> None:
-    DEFAULT_BREAKER.record_tool(name)
 
 
 def budget_pack_context(

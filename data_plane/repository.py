@@ -202,11 +202,24 @@ def list_contracts(*, customer_id: str | None = None, active_only: bool = True) 
 
 
 def get_contract(contract_id: str) -> dict[str, Any] | None:
-    rows = [
-        r
-        for r in list_contracts(active_only=False)
-        if str(r.get("contract_id", "")).upper() == contract_id.upper()
-    ]
+    """Primary-key lookup — avoid full-table list_contracts() scans."""
+    contract_id = contract_id.strip().upper()
+    mode = data_mode()
+    if mode == "fixtures" or (mode == "warehouse" and not _warehouse_ready()):
+        for row in fixtures.contracts():
+            if str(row.get("contract_id", "")).upper() == contract_id:
+                return row
+        return None
+    if mode == "bigquery":
+        from data_plane.warehouse.bq_adapter import bq_get_contract
+
+        return bq_get_contract(contract_id)
+    from data_plane.warehouse import db
+
+    rows = db.query_dicts(
+        "SELECT * FROM contracts WHERE UPPER(contract_id) = ? LIMIT 1",
+        [contract_id],
+    )
     return rows[0] if rows else None
 
 

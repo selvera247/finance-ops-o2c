@@ -5,12 +5,8 @@ from __future__ import annotations
 from typing import Any
 
 from finance_ops.lib.evidence import record_evidence
-from finance_ops.runtime.circuit_breaker import DEFAULT_BREAKER, CircuitOpenError
+from finance_ops.runtime.circuit_breaker import CircuitOpenError, guard as _guard
 from finance_ops.runtime.exception_queue import build_ar_exception_queue
-
-
-def _guard(name: str) -> None:
-    DEFAULT_BREAKER.record_tool(name)
 
 
 def ar_exception_queue_summary(include_markdown: bool = False) -> dict[str, Any]:

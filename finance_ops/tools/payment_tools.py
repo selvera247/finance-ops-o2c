@@ -12,11 +12,7 @@ from finance_ops.ar_queue.domain.matching import (
 )
 from finance_ops.ar_queue.domain.serialize import clean_row as _clean
 from finance_ops.lib.evidence import record_evidence
-from finance_ops.runtime.circuit_breaker import DEFAULT_BREAKER, CircuitOpenError
-
-
-def _guard(tool_name: str) -> None:
-    DEFAULT_BREAKER.record_tool(tool_name)
+from finance_ops.runtime.circuit_breaker import CircuitOpenError, guard as _guard
 
 
 def lookup_payment(payment_id: str) -> dict[str, Any]:

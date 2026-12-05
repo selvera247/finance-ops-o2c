@@ -14,11 +14,7 @@ from finance_ops.ar_queue.domain.portal_classify import (
 )
 from finance_ops.ar_queue.domain.serialize import clean_row as _clean
 from finance_ops.lib.evidence import record_evidence
-from finance_ops.runtime.circuit_breaker import DEFAULT_BREAKER, CircuitOpenError
-
-
-def _guard(name: str) -> None:
-    DEFAULT_BREAKER.record_tool(name)
+from finance_ops.runtime.circuit_breaker import CircuitOpenError, guard as _guard
 
 
 def _find_extract(claim_id: str) -> dict[str, Any] | None:
