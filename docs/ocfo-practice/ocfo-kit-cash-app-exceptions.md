@@ -1,11 +1,13 @@
 # Reusable kit — Cash-application exceptions
 
 **Process slug:** `cash-app-exceptions`  
+**Domain:** `o2c`  
+**Status:** **Ready** (flagship)  
 **Pattern:** Evidence-backed exception assist (propose + cite + human gate; no unattended ERP write by default)  
 **Use when:** Unmatched / partially matched payments create AR exceptions; remittance + invoice evidence exists; pilot can keep human apply.
 
-**Companion templates:** [Discovery](./ocfo-discovery-output-format.md) · [Handoff](./ocfo-handoff-package-template.md) · [Value capture](./ocfo-value-capture-checkpoint.md)  
-**Reference build (optional):** `finance-ops-o2c` Cash-App Exception Copilot (workbench, evidence pack, ApplyGuidancePacket, eval)
+**Companion templates:** [Discovery](./ocfo-discovery-output-format.md) · [Handoff](./ocfo-handoff-package-template.md) · [Value capture](./ocfo-value-capture-checkpoint.md) · [Registry](./kit-registry.md) · [SPEC](./SPEC.md)  
+**Reference build:** `finance-ops-o2c` Cash-App Exception Copilot (workbench, evidence pack, ApplyGuidancePacket, eval)
 
 ---
 
@@ -127,6 +129,32 @@
 | Partial remittance overconfidence | Abstain + medium band |
 
 ---
+
+## 8. Pre-sales demo runbook (Deployment Manager)
+
+**Goal:** Prove governed exception assist without selling a dashboard seat.
+
+1. Open engagement → primary slug `cash-app-exceptions` (adjacent: `ar-exception-queue`, `portal-remittance-exceptions` as needed).  
+2. 5-minute problem framing: unmatched cash burns reviewer minutes; AI proposes with citations; human owns apply.  
+3. Live path (pick one):
+   - Copilot workbench `/copilot` on Spike A fixture (`PAY-1001` → `INV-84219`)  
+   - Free visibility wedge (CSV drop) then upsell investigate/resolve  
+4. Show controls: `evidence_id`, abstain on thin remittance, no auto-apply (`auto_allow_max=0`).  
+5. Leave-behind: discovery skeleton pre-filled from this kit + Checkpoint 0 blank.  
+6. Do **not** promise unattended ERP write-back in pursuit.
+
+**Demo exit:** Sponsor can name pilot users, SoR access path, and whether Path A or B is likely.
+
+## 9. Post-win kickoff checklist
+
+1. Freeze discovery (status = Gate-ready → Frozen for build).  
+2. Complete handoff package; choose **FDE / Enablement / Hybrid**.  
+3. Instantiate this kit’s ACs + schema contract; edit client-specific marks only.  
+4. File Checkpoint 0 (baseline defs + thresholds) **before** pilot claims.  
+5. Seed golden set + thin-remittance abstain cases.  
+6. Thin-slice: investigate → decision → ApplyGuidancePacket (demo apply only if `FINANCE_OPS_DEMO_APPLY=1`).  
+7. Weekly office hours → failure modes into kit risk log.  
+8. Within 5 days of close: pattern harvest → registry note / kit vN+1.
 
 ## Field guide
 

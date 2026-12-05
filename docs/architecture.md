@@ -2,22 +2,35 @@
 
 ## Goal
 
-Demo-ready Data-to-AI portfolio system: coordinator + specialist agents for AR
-collections, cash application, contracts, and knowledge-graph reconciliation,
-with evidence/governance hooks suitable for client architecture conversations.
+**Product framing:** Finance AI Deployment Manager OS (OCFO practice) with an
+O2C cash-app **flagship kit** as the reference Data→AI build.
+
+Demo-ready portfolio system: engagement-lifecycle agents for discovery /
+controls / handoff / value, plus O2C specialists for AR collections, cash
+application, contracts, and knowledge-graph reconciliation — with
+evidence/governance hooks suitable for client architecture conversations.
+
+Practice spec: [ocfo-practice/SPEC.md](ocfo-practice/SPEC.md) · kit registry:
+[ocfo-practice/kit-registry.md](ocfo-practice/kit-registry.md).
 
 ## Agent topology
 
 ```
 finance_ops_coordinator
-├── invoice_agent          # invoices, aging
-├── payments_agent         # cash app / unmatched
-├── contracts_agent        # terms, credit, SLA
-└── reconciliation_agent   # GraphRAG walks + policy RAG
+├── discovery_agent        # engagement: discovery packs, kit fit
+├── controls_agent         # engagement: gates, evidence, HITL narrative
+├── handoff_agent          # engagement: Path A/B, ACs, freeze handoff
+├── value_agent            # engagement: checkpoints, scale/revise/stop
+├── invoice_agent          # O2C reference: invoices, aging
+├── payments_agent         # O2C reference: cash app / unmatched
+├── contracts_agent        # O2C reference: terms, credit, SLA
+└── reconciliation_agent   # O2C reference: GraphRAG walks + policy RAG
 ```
 
 Delegation uses ADK `sub_agents` (LLM-driven routing by specialist
-`description` + coordinator `instruction`).
+`description` + coordinator `instruction`). Engagement agents use read-only
+practice tools (`list_kits`, `get_kit`, `list_engagement_spine`) and must not
+call payment/approval mutators.
 
 ## Data plane (current → target)
 

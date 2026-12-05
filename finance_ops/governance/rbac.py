@@ -49,10 +49,36 @@ HUBSPOT_WRITE_TOOLS: frozenset[str] = frozenset(
     }
 )
 
+# Read-only Deployment Manager practice tools (kit registry).
+PRACTICE_TOOLS: frozenset[str] = frozenset(
+    {
+        "list_kits",
+        "get_kit",
+        "list_engagement_spine",
+    }
+)
+
+ENGAGEMENT_COMMON_TOOLS: frozenset[str] = frozenset(
+    {
+        *PRACTICE_TOOLS,
+        "flag_for_human_review",
+        "get_evidence",
+        "recent_evidence",
+        "memory_put",
+        "memory_get",
+        "memory_search",
+        "memory_list",
+        "budget_pack_context",
+        "sanitize_payload",
+    }
+)
+
 # Deny-by-default allowlists. Keep coordinator to route/read (+ non-payment portal ops).
 AGENT_TOOL_POLICY: dict[str, frozenset[str]] = {
     "finance_ops_coordinator": frozenset(
         {
+            # practice / engagement (read-only kit registry)
+            *PRACTICE_TOOLS,
             # evidence / policy / read
             "search_policies",
             "flag_for_human_review",
@@ -103,6 +129,22 @@ AGENT_TOOL_POLICY: dict[str, frozenset[str]] = {
             # HubSpot: neither read nor write on coordinator
         }
     ),
+    "discovery_agent": frozenset(
+        {
+            *ENGAGEMENT_COMMON_TOOLS,
+            "search_policies",
+        }
+    ),
+    "controls_agent": frozenset(
+        {
+            *ENGAGEMENT_COMMON_TOOLS,
+            "search_policies",
+            "list_pending_approvals",
+            "get_approval",
+        }
+    ),
+    "handoff_agent": frozenset({*ENGAGEMENT_COMMON_TOOLS}),
+    "value_agent": frozenset({*ENGAGEMENT_COMMON_TOOLS}),
     "invoice_agent": frozenset(
         {
             "lookup_invoice",
@@ -243,6 +285,18 @@ def is_tool_allowed(agent_name: str, tool_name: str) -> tuple[bool, str]:
         "reconciliation_agent",
         "finance_ops_coordinator",
         "payments_agent",
+        "discovery_agent",
+        "controls_agent",
+        "handoff_agent",
+        "value_agent",
     }:
         return False, "hubspot_write_runtime_only"
+    # Engagement agents never get payment / approval mutators even if mis-allowlisted
+    if agent in {
+        "discovery_agent",
+        "controls_agent",
+        "handoff_agent",
+        "value_agent",
+    } and (tool in APPROVAL_MUTATING_TOOLS or tool in PAYMENT_TOOLS):
+        return False, "engagement_denied_payment_or_approval_mutating"
     return True, "allow"

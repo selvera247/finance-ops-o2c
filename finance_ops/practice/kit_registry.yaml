@@ -1,0 +1,301 @@
+version: 1
+product: finance-ai-deployment-manager
+spine:
+- discovery-output
+- handoff-package
+- value-capture
+- internal-ops-mirror
+- kit-registry
+maturity_model:
+  Ready: Usable in live engagements
+  Draft: Pre-fills + partial reference; needs first reuse
+  Stub: Slug + intent for opportunity tagging only
+promotion:
+  stub_to_draft: Discovery pre-fills complete
+  draft_to_ready: One real engagement reuse + pattern harvest
+kits:
+- slug: discovery-output
+  name: Discovery output format
+  domain: meta
+  status: Ready
+  path_default: spine
+  doc: docs/ocfo-practice/ocfo-discovery-output-format.md
+  intent: Structured discovery pack per primary workflow.
+  owner: dm-practice
+  use: Pre-sales + every engagement start
+- slug: handoff-package
+  name: DM → FDE / Enablement handoff
+  domain: meta
+  status: Ready
+  path_default: spine
+  doc: docs/ocfo-practice/ocfo-handoff-package-template.md
+  intent: Freeze build scope after go gate.
+  owner: dm-practice
+  use: Post-gate kickoff
+- slug: value-capture
+  name: Value-capture checkpoint
+  domain: meta
+  status: Ready
+  path_default: spine
+  doc: docs/ocfo-practice/ocfo-value-capture-checkpoint.md
+  intent: Baseline and post-pilot measurement contract.
+  owner: dm-practice
+  use: Checkpoint 0/1/2
+- slug: internal-ops-mirror
+  name: Internal ops mirror
+  domain: meta
+  status: Ready
+  path_default: spine
+  doc: docs/ocfo-practice/ocfo-internal-ops-mirror.md
+  intent: Internal delivery cadence matching client promise.
+  owner: dm-practice
+  use: Practice credibility
+- slug: kit-registry
+  name: Kit registry & maturity model
+  domain: meta
+  status: Ready
+  path_default: spine
+  doc: docs/ocfo-practice/kit-registry.md
+  intent: Canonical catalog of kits and promotion rules.
+  owner: dm-practice
+  use: Catalog, staffing, opportunity tagging
+- slug: cash-app-exceptions
+  name: Cash-application exceptions
+  domain: o2c
+  status: Ready
+  path_default: A
+  doc: docs/ocfo-practice/ocfo-kit-cash-app-exceptions.md
+  intent: Evidence-backed cash-app exception assist with human gate.
+  owner: dm-o2c
+  reference: Copilot workbench + Spike A/B + AR queue
+  maturity: Deep (flagship)
+- slug: portal-remittance-exceptions
+  name: Portal / remittance exceptions
+  domain: o2c
+  status: Draft
+  path_default: A
+  doc: docs/ocfo-practice/ocfo-kit-portal-remittance-exceptions.md
+  intent: Classify and review portal remittance exceptions under HITL.
+  owner: dm-o2c
+  reference: data/spike_b + portal tools
+  maturity: Spike B reference
+- slug: revenue-leakage-sold-vs-invoiced
+  name: Sold vs invoiced leakage
+  domain: o2c
+  status: Draft
+  path_default: B
+  doc: docs/ocfo-practice/ocfo-kit-revenue-leakage-sold-vs-invoiced.md
+  intent: Surface CRM closed-won vs invoiced gaps; resolve path optional.
+  owner: dm-o2c
+  reference: docs/free-leakage-share-pack.md
+  maturity: Free wedge live
+- slug: ar-exception-queue
+  name: AR exception queue (triage + HITL)
+  domain: o2c
+  status: Draft
+  path_default: A
+  doc: docs/ocfo-practice/ocfo-kit-ar-exception-queue.md
+  intent: Feed → triage → HITL → resolve projection for AR exceptions.
+  owner: dm-o2c
+  reference: finance_ops/ar_queue + /v1/ar/*
+  maturity: MVP APIs live
+- slug: unmatched-cash-visibility
+  name: Unmatched cash / open AR visibility
+  domain: o2c
+  status: Draft
+  path_default: B
+  doc: docs/ocfo-practice/ocfo-kit-unmatched-cash-visibility.md
+  intent: Free visibility wedge from unmatched payments + open AR CSVs.
+  owner: dm-o2c
+  reference: docs/free-csv-drop.md
+  maturity: Free CSV drop live
+- slug: collections-coaching
+  name: Collections coaching
+  domain: o2c
+  status: Stub
+  path_default: B
+  doc: docs/ocfo-practice/ocfo-kit-collections-coaching.md
+  intent: Weekly chase plan assist over aging; human owns outreach.
+  owner: dm-o2c
+  reference: Aging visibility only
+  maturity: Parked niche
+- slug: dispute-packets
+  name: Dispute / deduction packets
+  domain: o2c
+  status: Stub
+  path_default: A
+  doc: docs/ocfo-practice/ocfo-kit-dispute-packets.md
+  intent: Assemble cited dispute/deduction packets for AR reviewers.
+  owner: dm-o2c
+  reference: None yet
+  maturity: Deferred from cash-app
+- slug: credit-memo-exceptions
+  name: Credit memo / short-pay exceptions
+  domain: o2c
+  status: Stub
+  path_default: A
+  doc: docs/ocfo-practice/ocfo-kit-credit-memo-exceptions.md
+  intent: Triage short-pays and credit memo exceptions with citations.
+  owner: dm-o2c
+  reference: None yet
+  maturity: Adjacent O2C
+- slug: close-checklist-exceptions
+  name: Close checklist exceptions
+  domain: close
+  status: Stub
+  path_default: B
+  doc: docs/ocfo-practice/ocfo-kit-close-checklist-exceptions.md
+  intent: Exception assist across month-end close checklist items.
+  owner: dm-close
+  reference: None
+  maturity: Thesis
+- slug: reconcile-flux-explain
+  name: Account reconcile / flux explain
+  domain: close
+  status: Stub
+  path_default: A
+  doc: docs/ocfo-practice/ocfo-kit-reconcile-flux-explain.md
+  intent: Draft cited flux explanations for reconciler review.
+  owner: dm-close
+  reference: None
+  maturity: Close core
+- slug: journal-entry-assist
+  name: Journal entry assist (cite + gate)
+  domain: close
+  status: Stub
+  path_default: A
+  doc: docs/ocfo-practice/ocfo-kit-journal-entry-assist.md
+  intent: Propose JEs with citations under dual-control human gate.
+  owner: dm-close
+  reference: None
+  maturity: High control
+- slug: intercompany-exceptions
+  name: Intercompany exceptions
+  domain: close
+  status: Stub
+  path_default: A
+  doc: docs/ocfo-practice/ocfo-kit-intercompany-exceptions.md
+  intent: Match and explain intercompany breaks before close.
+  owner: dm-close
+  reference: None
+  maturity: Close adjacent
+- slug: accrual-cutoff-assist
+  name: Accrual / cutoff assist
+  domain: close
+  status: Stub
+  path_default: B
+  doc: docs/ocfo-practice/ocfo-kit-accrual-cutoff-assist.md
+  intent: Surface cutoff/accrual candidates for controller review.
+  owner: dm-close
+  reference: None
+  maturity: Close adjacent
+- slug: ap-invoice-exceptions
+  name: AP invoice exceptions
+  domain: p2p
+  status: Stub
+  path_default: A
+  doc: docs/ocfo-practice/ocfo-kit-ap-invoice-exceptions.md
+  intent: Triage AP invoice exceptions with evidence and human gate.
+  owner: dm-p2p
+  reference: None
+  maturity: Thesis
+- slug: three-way-match-exceptions
+  name: 3-way match exceptions
+  domain: p2p
+  status: Stub
+  path_default: A
+  doc: docs/ocfo-practice/ocfo-kit-three-way-match-exceptions.md
+  intent: Explain PO/receipt/invoice mismatches for AP reviewers.
+  owner: dm-p2p
+  reference: None
+  maturity: P2P core
+- slug: vendor-master-exceptions
+  name: Vendor master exceptions
+  domain: p2p
+  status: Stub
+  path_default: B
+  doc: docs/ocfo-practice/ocfo-kit-vendor-master-exceptions.md
+  intent: Flag vendor master anomalies before payment risk materializes.
+  owner: dm-p2p
+  reference: None
+  maturity: P2P adjacent
+- slug: payment-run-exceptions
+  name: Payment run exceptions
+  domain: p2p
+  status: Stub
+  path_default: A
+  doc: docs/ocfo-practice/ocfo-kit-payment-run-exceptions.md
+  intent: Review payment-run exceptions under strict human approval.
+  owner: dm-p2p
+  reference: None
+  maturity: High control
+- slug: duplicate-invoice-detection
+  name: Duplicate invoice detection
+  domain: p2p
+  status: Stub
+  path_default: B
+  doc: docs/ocfo-practice/ocfo-kit-duplicate-invoice-detection.md
+  intent: Detect likely duplicate AP invoices before payment.
+  owner: dm-p2p
+  reference: None
+  maturity: Early wedge
+- slug: policy-rag-controls
+  name: Policy RAG + controls pack
+  domain: platform
+  status: Draft
+  path_default: platform
+  doc: docs/ocfo-practice/ocfo-kit-policy-rag-controls.md
+  intent: Policy retrieval + governance narrative for any process kit.
+  owner: platform
+  reference: search_policies + governance
+  maturity: Runtime exists
+- slug: hitl-approval-lane
+  name: HITL approval lane (Slack / stub)
+  domain: platform
+  status: Ready
+  path_default: platform
+  doc: docs/ocfo-practice/ocfo-kit-hitl-approval-lane.md
+  intent: Human-in-the-loop approval store and Slack notify/resume.
+  owner: platform
+  reference: docs/hitl-slack.md
+  maturity: Control plane
+- slug: evidence-audit-pack
+  name: Evidence / audit pack
+  domain: platform
+  status: Ready
+  path_default: platform
+  doc: docs/ocfo-practice/ocfo-kit-evidence-audit-pack.md
+  intent: evidence_id records for material tool calls and reviews.
+  owner: platform
+  reference: .evidence + audit_bq
+  maturity: Control plane
+- slug: gui-connector-no-api
+  name: GUI connector (no-API unlock)
+  domain: platform
+  status: Draft
+  path_default: A
+  doc: docs/ocfo-practice/ocfo-kit-gui-connector-no-api.md
+  intent: Playwright/CSV unlock when bank/portal APIs do not exist.
+  owner: platform
+  reference: gui_connectors
+  maturity: Demo proven
+- slug: eval-golden-set
+  name: Eval / golden-set ladder
+  domain: platform
+  status: Ready
+  path_default: platform
+  doc: docs/ocfo-practice/ocfo-kit-eval-golden-set.md
+  intent: Fixture + trajectory eval ladder for kit quality gates.
+  owner: platform
+  reference: evals/
+  maturity: L0–L2
+- slug: mcp-readonly-surface
+  name: Read-only MCP surface
+  domain: platform
+  status: Ready
+  path_default: platform
+  doc: docs/ocfo-practice/ocfo-kit-mcp-readonly-surface.md
+  intent: Read-only MCP for discovery/debug without apply tools.
+  owner: platform
+  reference: docs/mcp.md
+  maturity: IDE discovery

@@ -1,12 +1,14 @@
-# Finance Ops — Cash-Application Exception Copilot MVP
+# Finance Ops — AI Deployment Manager OS + Cash-App Flagship Kit
 
-**Product north star:** a permissioned **Cash-Application Exception Copilot** for pilot AR staff — open an exception, retrieve invoice/payment/remittance (± ACL-filtered email), draft a **cited** match hypothesis, then **Accept | Edit & ready-to-apply | Reject | Escalate | Need info**. Humans own apply in the current ERP via an **ApplyGuidancePacket**; the Copilot path does **not** post cash unless `FINANCE_OPS_DEMO_APPLY=1`. Optional exception digest stays **off by default**.
+**Product framing:** **Finance AI Deployment Manager** for OCFO pre-sales discovery and post-win build/enable. Practice spine + kit library: [docs/ocfo-practice/SPEC.md](docs/ocfo-practice/SPEC.md) · [kit-registry.md](docs/ocfo-practice/kit-registry.md).
 
-Slack HITL Approve → warehouse apply is a **contrast / notify** path (mode C), not the pilot primary UX. HubSpot leakage, portal Spike B, SKU metering, GraphRAG/Vector critical path, and multi-agent chat-as-UX are **parked** for the 10-week MVP.
+**Flagship kit (Ready):** permissioned **Cash-Application Exception Copilot** for pilot AR staff — open an exception, retrieve invoice/payment/remittance (± ACL-filtered email), draft a **cited** match hypothesis, then **Accept | Edit & ready-to-apply | Reject | Escalate | Need info**. Humans own apply in the current ERP via an **ApplyGuidancePacket**; the Copilot path does **not** post cash unless `FINANCE_OPS_DEMO_APPLY=1`. Optional exception digest stays **off by default**.
 
-Docs: [docs/copilot-mvp.md](docs/copilot-mvp.md) · [docs/copilot-ui.md](docs/copilot-ui.md) · OpenAPI `/docs` · workbench `/copilot` · examples `/copilot/examples`
+Slack HITL Approve → warehouse apply is a **contrast / notify** path (mode C), not the pilot primary UX. HubSpot leakage, portal Spike B, SKU metering, GraphRAG/Vector critical path, and multi-agent chat-as-UX remain available as portfolio/kit building blocks.
 
-Legacy portfolio surfaces (ADK agents, free wedges, Cloud Run demos) remain in-tree for reuse.
+Docs: [docs/ocfo-practice/](docs/ocfo-practice/) · [docs/copilot-mvp.md](docs/copilot-mvp.md) · [docs/copilot-ui.md](docs/copilot-ui.md) · OpenAPI `/docs` · workbench `/copilot` · examples `/copilot/examples`
+
+ADK engagement agents (`discovery` / `controls` / `handoff` / `value`) plus O2C specialists, free wedges, and Cloud Run demos remain in-tree.
 
 ### Copilot quick start (Spike A)
 

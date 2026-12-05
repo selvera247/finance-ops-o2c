@@ -13,6 +13,34 @@ agents:
     status: active
     latest_eval_score: 1.0
 
+  - name: discovery_agent
+    owner: dm-practice
+    ttl_days: 90
+    eval_threshold: 0.8
+    status: active
+    latest_eval_score: 1.0
+
+  - name: controls_agent
+    owner: dm-practice
+    ttl_days: 90
+    eval_threshold: 0.8
+    status: active
+    latest_eval_score: 1.0
+
+  - name: handoff_agent
+    owner: dm-practice
+    ttl_days: 90
+    eval_threshold: 0.8
+    status: active
+    latest_eval_score: 1.0
+
+  - name: value_agent
+    owner: dm-practice
+    ttl_days: 90
+    eval_threshold: 0.8
+    status: active
+    latest_eval_score: 1.0
+
   - name: invoice_agent
     owner: ar-ops
     ttl_days: 90

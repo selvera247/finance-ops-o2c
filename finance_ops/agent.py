@@ -10,9 +10,13 @@ from finance_ops.governance.callbacks import (
 from finance_ops.lib.config import default_model
 from finance_ops.specialists import (
     contracts_agent,
+    controls_agent,
+    discovery_agent,
+    handoff_agent,
     invoice_agent,
     payments_agent,
     reconciliation_agent,
+    value_agent,
 )
 from finance_ops.tools.bigquery_tools import bigquery_status
 from finance_ops.tools.craft_tools import (
@@ -43,6 +47,11 @@ from finance_ops.tools.memory_tools import (
 from finance_ops.tools.portal_spike_tools import (
     classify_portal_exception,
     spike_b_walkthrough,
+)
+from finance_ops.tools.practice_tools import (
+    get_kit,
+    list_engagement_spine,
+    list_kits,
 )
 from finance_ops.tools.queue_tools import (
     ar_exception_queue_summary,
@@ -79,13 +88,20 @@ root_agent = Agent(
     model=default_model(),
     name="finance_ops_coordinator",
     description=(
-        "Finance operations coordinator for AR, cash app, contracts, graph reconciliation, "
-        "multi-portal GUI extracts, HITL approvals, durable reconcile, and typed A2A handoffs."
+        "Finance AI Deployment Manager coordinator: OCFO engagement spine "
+        "(discovery/controls/handoff/value) plus O2C reference specialists for AR, "
+        "cash app, contracts, graph reconciliation, portal extracts, HITL, and durable reconcile."
     ),
     instruction=(
-        "You are the Finance Ops coordinator.\n"
-        "Routing: invoices/aging/risk → invoice_agent; payments → payments_agent; "
+        "You are the Finance Ops coordinator for the AI Deployment Manager OS.\n"
+        "Engagement routing: discovery packs / kit fit → discovery_agent; "
+        "controls / evidence / HITL narrative → controls_agent; "
+        "Path A/B handoff / ACs → handoff_agent; "
+        "value checkpoints / scale-revise-stop → value_agent.\n"
+        "O2C reference routing: invoices/aging/risk → invoice_agent; payments → payments_agent; "
         "contracts → contracts_agent; graph entity walks → reconciliation_agent.\n"
+        "Practice: list_kits / get_kit / list_engagement_spine are read-only kit registry tools.\n"
+        "Never invent client baselines; never recommend unattended SoR write-back.\n"
         "IMPORTANT — portal / extract / SageSure / payer / bank statement requests:\n"
         "Do NOT transfer to reconciliation_agent. Call resolve_portal_with_fallback "
         "(or list_portal_extracts / process_portal_incoming) yourself.\n"
@@ -126,6 +142,9 @@ root_agent = Agent(
         "Never invent balances."
     ),
     tools=[
+        list_kits,
+        get_kit,
+        list_engagement_spine,
         search_policies,
         flag_for_human_review,
         get_evidence,
@@ -169,7 +188,16 @@ root_agent = Agent(
         sanitize_payload,
         heal_tool_result,
     ],
-    sub_agents=[invoice_agent, payments_agent, contracts_agent, reconciliation_agent],
+    sub_agents=[
+        discovery_agent,
+        controls_agent,
+        handoff_agent,
+        value_agent,
+        invoice_agent,
+        payments_agent,
+        contracts_agent,
+        reconciliation_agent,
+    ],
     before_tool_callback=before_tool_rbac,
     before_agent_callback=before_agent_registry,
     after_agent_callback=after_agent_registry,
